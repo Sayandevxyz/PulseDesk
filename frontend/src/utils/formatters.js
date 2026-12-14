@@ -4,37 +4,37 @@ export const STATUS_META = {
   up: {
     label: 'Operational',
     badgeClass:
-      'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-inset ring-emerald-600/25',
+      'border border-emerald-600/30 bg-emerald-500/10 text-emerald-800 dark:border-emerald-400/30 dark:text-emerald-300',
     dotClass: 'bg-emerald-500',
   },
   degraded: {
     label: 'Degraded',
     badgeClass:
-      'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-inset ring-amber-600/25',
+      'border border-amber-600/30 bg-amber-500/10 text-amber-800 dark:border-amber-400/30 dark:text-amber-300',
     dotClass: 'bg-amber-500',
   },
   down: {
     label: 'Down',
     badgeClass:
-      'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-inset ring-rose-600/25',
+      'border border-rose-600/30 bg-rose-500/10 text-rose-800 dark:border-rose-400/30 dark:text-rose-300',
     dotClass: 'bg-rose-500',
   },
   unknown: {
     label: 'Pending',
     badgeClass:
-      'bg-slate-500/15 text-slate-700 dark:text-slate-300 ring-1 ring-inset ring-slate-500/25',
+      'border border-[var(--pd-border-strong)] bg-[var(--pd-surface-muted)] text-[var(--pd-text-muted)]',
     dotClass: 'bg-slate-400',
   },
   open: {
     label: 'Open',
     badgeClass:
-      'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-inset ring-rose-600/25',
+      'border border-rose-600/30 bg-rose-500/10 text-rose-800 dark:border-rose-400/30 dark:text-rose-300',
     dotClass: 'bg-rose-500',
   },
   resolved: {
     label: 'Resolved',
     badgeClass:
-      'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-inset ring-emerald-600/25',
+      'border border-emerald-600/30 bg-emerald-500/10 text-emerald-800 dark:border-emerald-400/30 dark:text-emerald-300',
     dotClass: 'bg-emerald-500',
   },
 };
@@ -43,21 +43,22 @@ export const SEVERITY_META = {
   critical: {
     label: 'Critical',
     badgeClass:
-      'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-inset ring-rose-600/25',
+      'border border-rose-600/30 bg-rose-500/10 text-rose-800 dark:border-rose-400/30 dark:text-rose-300',
   },
   high: {
     label: 'High',
     badgeClass:
-      'bg-orange-500/15 text-orange-700 dark:text-orange-300 ring-1 ring-inset ring-orange-600/25',
+      'border border-orange-600/30 bg-orange-500/10 text-orange-800 dark:border-orange-400/30 dark:text-orange-300',
   },
   medium: {
     label: 'Medium',
     badgeClass:
-      'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-inset ring-amber-600/25',
+      'border border-amber-600/30 bg-amber-500/10 text-amber-800 dark:border-amber-400/30 dark:text-amber-300',
   },
   low: {
     label: 'Low',
-    badgeClass: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 ring-1 ring-inset ring-sky-600/25',
+    badgeClass:
+      'border border-blue-600/30 bg-blue-500/10 text-blue-800 dark:border-blue-400/30 dark:text-blue-300',
   },
 };
 
