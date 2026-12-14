@@ -121,6 +121,7 @@ cd ../frontend && npm install
 cd backend
 npm run dev
 ```
+*(If you do not have a local `mongod` service or MongoDB Atlas URI configured yet, run `npm run dev:memory` instead to boot an automatic in-memory MongoDB instance for local demos.)*
 
 **Terminal 2 (Frontend Vite Dev Server on `http://localhost:5173`):**
 ```bash
