@@ -1,0 +1,50 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: pulsedesk-mongo
+    restart: unless-stopped
+    ports:
+      - "${MONGO_ROOT_PORT:-27017}:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pulsedesk-backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/pulsedesk
+      JWT_SECRET: ${JWT_SECRET:-change-this-docker-jwt-secret-in-production}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      FAILURE_THRESHOLD: ${FAILURE_THRESHOLD:-3}
+      CHECK_TTL_SECONDS: ${CHECK_TTL_SECONDS:-2592000}
+      WORKER_CRON: ${WORKER_CRON:-*/10 * * * * *}
+    ports:
+      - "${PORT:-5000}:5000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: pulsedesk-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  mongo_data:
