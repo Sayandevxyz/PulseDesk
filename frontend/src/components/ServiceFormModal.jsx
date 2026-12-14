@@ -123,37 +123,37 @@ export function ServiceFormModal({ open, onClose, onSubmit, initialService = nul
     <ModalDialog
       open={open}
       onClose={onClose}
-      title={initialService ? 'Edit Service' : 'Add Monitored Service'}
+      title={initialService ? 'Edit Monitored Service' : 'Add Monitored Service'}
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {serverError ? (
           <div
             role="alert"
-            className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-700 dark:text-rose-300"
+            className="rounded-[2px] border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-700 dark:text-rose-300"
           >
             {serverError}
           </div>
         ) : null}
 
         {!initialService ? (
-          <div className="flex items-center justify-between rounded-lg border border-blue-500/20 bg-blue-500/5 px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300">
-            <span>Want to test incident auto-open & recovery right away?</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[2px] border border-[var(--pd-border)] bg-[var(--pd-surface-muted)] px-3.5 py-2.5 text-xs text-[var(--pd-text-muted)]">
+            <span>Demo incident auto-open &amp; recovery right away:</span>
             <button
               type="button"
               onClick={fillDemoFlaky}
-              className="font-semibold text-blue-600 hover:underline dark:text-blue-400"
+              className="pd-mono-label text-[11px] text-[var(--pd-brand)] hover:underline"
             >
-              Use /demo/flaky
+              Use /demo/flaky →
             </button>
           </div>
         ) : null}
 
         <div>
-          <label htmlFor="svc-name" className="block text-sm font-medium">
+          <label htmlFor="svc-name" className="pd-mono-label block text-[var(--pd-text)]">
             Service Name
           </label>
-          <p id="svc-name-hint" className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Friendly name shown on dashboards and incidents
+          <p id="svc-name-hint" className="mt-1 text-xs text-[var(--pd-text-muted)]">
+            Friendly label shown across telemetry and incidents
           </p>
           <input
             id="svc-name"
@@ -168,7 +168,7 @@ export function ServiceFormModal({ open, onClose, onSubmit, initialService = nul
             }
             aria-invalid={Boolean(touched.name && errors.name)}
             placeholder="Billing API"
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
+            className="pd-input mt-1.5"
           />
           {touched.name && errors.name ? (
             <p id="svc-name-err" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
@@ -178,11 +178,11 @@ export function ServiceFormModal({ open, onClose, onSubmit, initialService = nul
         </div>
 
         <div>
-          <label htmlFor="svc-url" className="block text-sm font-medium">
+          <label htmlFor="svc-url" className="pd-mono-label block text-[var(--pd-text)]">
             Endpoint URL
           </label>
-          <p id="svc-url-hint" className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Full HTTP or HTTPS health check URL
+          <p id="svc-url-hint" className="mt-1 text-xs text-[var(--pd-text-muted)]">
+            Full HTTP or HTTPS health-check target
           </p>
           <input
             id="svc-url"
@@ -196,7 +196,7 @@ export function ServiceFormModal({ open, onClose, onSubmit, initialService = nul
             }
             aria-invalid={Boolean(touched.url && errors.url)}
             placeholder="https://api.example.com/health"
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
+            className="pd-input mt-1.5"
           />
           {touched.url && errors.url ? (
             <p id="svc-url-err" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
@@ -207,7 +207,7 @@ export function ServiceFormModal({ open, onClose, onSubmit, initialService = nul
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
-            <label htmlFor="svc-interval" className="block text-sm font-medium">
+            <label htmlFor="svc-interval" className="pd-mono-label block text-[var(--pd-text)]">
               Interval (sec)
             </label>
             <input
@@ -220,7 +220,7 @@ export function ServiceFormModal({ open, onClose, onSubmit, initialService = nul
               onChange={handleChange('intervalSeconds')}
               onBlur={handleBlur('intervalSeconds')}
               aria-invalid={Boolean(touched.intervalSeconds && errors.intervalSeconds)}
-              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
+              className="pd-input mt-1.5"
             />
             {touched.intervalSeconds && errors.intervalSeconds ? (
               <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
@@ -230,7 +230,7 @@ export function ServiceFormModal({ open, onClose, onSubmit, initialService = nul
           </div>
 
           <div>
-            <label htmlFor="svc-status" className="block text-sm font-medium">
+            <label htmlFor="svc-status" className="pd-mono-label block text-[var(--pd-text)]">
               Expected HTTP
             </label>
             <input
@@ -243,7 +243,7 @@ export function ServiceFormModal({ open, onClose, onSubmit, initialService = nul
               onChange={handleChange('expectedStatus')}
               onBlur={handleBlur('expectedStatus')}
               aria-invalid={Boolean(touched.expectedStatus && errors.expectedStatus)}
-              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
+              className="pd-input mt-1.5"
             />
             {touched.expectedStatus && errors.expectedStatus ? (
               <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
@@ -253,7 +253,7 @@ export function ServiceFormModal({ open, onClose, onSubmit, initialService = nul
           </div>
 
           <div>
-            <label htmlFor="svc-timeout" className="block text-sm font-medium">
+            <label htmlFor="svc-timeout" className="pd-mono-label block text-[var(--pd-text)]">
               Timeout (ms)
             </label>
             <input
@@ -267,7 +267,7 @@ export function ServiceFormModal({ open, onClose, onSubmit, initialService = nul
               onChange={handleChange('timeoutMs')}
               onBlur={handleBlur('timeoutMs')}
               aria-invalid={Boolean(touched.timeoutMs && errors.timeoutMs)}
-              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
+              className="pd-input mt-1.5"
             />
             {touched.timeoutMs && errors.timeoutMs ? (
               <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{errors.timeoutMs}</p>
@@ -275,31 +275,30 @@ export function ServiceFormModal({ open, onClose, onSubmit, initialService = nul
           </div>
         </div>
 
-        <label className="flex items-center gap-2.5 text-sm font-medium">
+        <label className="flex items-center gap-2.5 text-sm text-[var(--pd-text)]">
           <input
             type="checkbox"
             checked={values.isActive}
             onChange={handleChange('isActive')}
-            className="h-4 w-4 rounded border-slate-300"
+            className="h-4 w-4 rounded-[2px] border-[var(--pd-border-strong)]"
           />
-          Enable automated background monitoring
+          Enable automated background cron monitoring
         </label>
 
-        <div className="flex justify-end gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+        <div className="flex justify-end gap-3 border-t border-[var(--pd-border)] pt-4">
           <button
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="pd-btn-secondary"
           >
             Cancel
           </button>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-          >
-            {submitting ? 'Saving...' : initialService ? 'Save changes' : 'Add service'}
+          <button type="submit" disabled={submitting} className="pd-btn-primary">
+            <span>
+              {submitting ? 'Saving...' : initialService ? 'Save Changes' : 'Add Service'}
+            </span>
+            <span aria-hidden="true">→</span>
           </button>
         </div>
       </form>

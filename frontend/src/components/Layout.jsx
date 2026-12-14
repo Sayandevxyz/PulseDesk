@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', end: true },
-  { to: '/services', label: 'Services' },
-  { to: '/incidents', label: 'Incidents' },
+  { to: '/', label: 'Dashboard', end: true, live: true },
+  { to: '/services', label: 'Services', live: true },
+  { to: '/incidents', label: 'Incidents', live: false },
 ];
 
 export function Layout() {
@@ -21,53 +21,67 @@ export function Layout() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-8">
-            <NavLink to="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm">
-                <svg
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  aria-hidden="true"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 12h4l3-7 4 14 3-7h4" />
-                </svg>
+    <div className="min-h-screen bg-[var(--pd-bg)] text-[var(--pd-text)]">
+      <header className="sticky top-0 z-30 border-b border-[var(--pd-border)] bg-[var(--pd-surface)]/90 backdrop-blur-md">
+        <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          {/* Left: Original PulseDesk brand mark */}
+          <NavLink to="/" className="flex items-center gap-3 text-[var(--pd-text)] no-underline">
+            <span className="pd-tile-blue-cyan flex h-8 w-8 items-center justify-center rounded-[2px] text-white">
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3 12h4l3-7 4 14 3-7h4" />
+              </svg>
+            </span>
+            <span className="flex items-baseline gap-2">
+              <span className="font-serif-display text-xl font-medium tracking-tight">
+                PulseDesk
               </span>
-              <span className="text-base">PulseDesk</span>
-            </NavLink>
+              <span className="pd-mono-label hidden text-[10px] text-[var(--pd-text-muted)] sm:inline">
+                OPS
+              </span>
+            </span>
+          </NavLink>
 
-            <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
-              {NAV_ITEMS.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                      isActive
-                        ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
-                    }`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
-          </div>
+          {/* Center: Uppercase mono navigation with green live dots */}
+          <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex">
+            {NAV_ITEMS.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `font-mono-ui inline-flex items-center gap-2 border-b-2 py-5 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors ${
+                    isActive
+                      ? 'border-[var(--pd-brand)] text-[var(--pd-text)]'
+                      : 'border-transparent text-[var(--pd-text-muted)] hover:text-[var(--pd-text)]'
+                  }`
+                }
+              >
+                {item.live ? (
+                  <span
+                    className="h-1.5 w-1.5 rounded-full bg-[var(--pd-live)]"
+                    aria-hidden="true"
+                  />
+                ) : null}
+                <span>{item.label}</span>
+              </NavLink>
+            ))}
+          </nav>
 
+          {/* Right: Theme toggle, user/sign-out, and primary blue CTA with arrow */}
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="rounded-[2px] border border-[var(--pd-border-strong)] bg-[var(--pd-surface)] p-2 text-[var(--pd-text-muted)] transition-colors hover:border-[var(--pd-brand)] hover:text-[var(--pd-text)]"
             >
               {theme === 'dark' ? (
                 <svg
@@ -75,7 +89,7 @@ export function Layout() {
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2"
+                  strokeWidth="1.9"
                   aria-hidden="true"
                 >
                   <circle cx="12" cy="12" r="4" />
@@ -90,7 +104,7 @@ export function Layout() {
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2"
+                  strokeWidth="1.9"
                   aria-hidden="true"
                 >
                   <path
@@ -102,24 +116,29 @@ export function Layout() {
               )}
             </button>
 
-            <span className="hidden text-sm text-slate-600 dark:text-slate-300 sm:inline">
+            <span className="font-mono-ui hidden text-[11px] uppercase tracking-[0.12em] text-[var(--pd-text-muted)] lg:inline">
               {user?.name}
             </span>
 
             <button
               type="button"
               onClick={handleLogout}
-              className="hidden rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 md:inline-flex"
+              className="pd-btn-secondary hidden sm:inline-flex"
             >
               Sign out
             </button>
+
+            <Link to="/services?add=1" className="pd-btn-primary hidden md:inline-flex">
+              <span>New Monitor</span>
+              <span aria-hidden="true">→</span>
+            </Link>
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-expanded={mobileMenuOpen}
               aria-label="Toggle navigation menu"
-              className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 md:hidden"
+              className="rounded-[2px] border border-[var(--pd-border-strong)] p-2 text-[var(--pd-text-muted)] hover:text-[var(--pd-text)] md:hidden"
             >
               <svg
                 className="h-5 w-5"
@@ -136,7 +155,7 @@ export function Layout() {
         </div>
 
         {mobileMenuOpen ? (
-          <div className="border-t border-slate-200 px-4 py-3 dark:border-slate-800 md:hidden">
+          <div className="border-t border-[var(--pd-border)] bg-[var(--pd-surface)] px-4 py-4 md:hidden">
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
               {NAV_ITEMS.map((item) => (
                 <NavLink
@@ -145,23 +164,35 @@ export function Layout() {
                   end={item.end}
                   onClick={() => setMobileMenuOpen(false)}
                   className={({ isActive }) =>
-                    `rounded-lg px-3 py-2 text-sm font-medium ${
+                    `font-mono-ui flex items-center gap-2 rounded-[2px] px-3 py-2.5 text-[11px] font-medium uppercase tracking-[0.16em] ${
                       isActive
-                        ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300'
-                        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                        ? 'bg-[var(--pd-brand-soft)] text-[var(--pd-brand)]'
+                        : 'text-[var(--pd-text-muted)] hover:bg-[var(--pd-surface-muted)] hover:text-[var(--pd-text)]'
                     }`
                   }
                 >
-                  {item.label}
+                  {item.live ? (
+                    <span
+                      className="h-1.5 w-1.5 rounded-full bg-[var(--pd-live)]"
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                  <span>{item.label}</span>
                 </NavLink>
               ))}
-              <div className="mt-2 flex items-center justify-between border-t border-slate-200 pt-2 dark:border-slate-800">
-                <span className="text-sm text-slate-600 dark:text-slate-400">{user?.email}</span>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
-                >
+              <Link
+                to="/services?add=1"
+                onClick={() => setMobileMenuOpen(false)}
+                className="pd-btn-primary mt-2 w-full"
+              >
+                <span>New Monitor</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+              <div className="mt-3 flex items-center justify-between border-t border-[var(--pd-border)] pt-3">
+                <span className="font-mono-ui text-[11px] text-[var(--pd-text-muted)]">
+                  {user?.email}
+                </span>
+                <button type="button" onClick={handleLogout} className="pd-btn-secondary">
                   Sign out
                 </button>
               </div>
@@ -170,7 +201,7 @@ export function Layout() {
         ) : null}
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <Outlet />
       </main>
     </div>

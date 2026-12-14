@@ -4,7 +4,7 @@ import { useToast } from '../context/ToastContext';
 
 const MODES = [
   { value: 'down', label: 'Simulate Down (503)' },
-  { value: 'flaky', label: 'Flaky (2/3 fail)' },
+  { value: 'flaky', label: 'Flaky (2/3 Fail)' },
   { value: 'up', label: 'Healthy (200)' },
 ];
 
@@ -43,14 +43,14 @@ export function DemoFlakyControls() {
   if (!mode) return null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm dark:border-slate-800 dark:bg-slate-900">
-      <div>
-        <span className="font-semibold">Demo Target:</span>{' '}
-        <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs dark:bg-slate-800">
+    <div className="pd-card flex flex-wrap items-center justify-between gap-4 px-5 py-3.5 text-sm">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <span className="pd-eyebrow">Sandbox Target</span>
+        <code className="font-mono-ui rounded-[2px] border border-[var(--pd-border)] bg-[var(--pd-surface-muted)] px-2 py-0.5 text-xs text-[var(--pd-text)]">
           /demo/flaky
-        </code>{' '}
-        <span className="text-slate-600 dark:text-slate-400">
-          — Toggle failure mode to demo 3-strike incident opening & auto-recovery.
+        </code>
+        <span className="text-xs text-[var(--pd-text-muted)]">
+          Toggle response mode to demonstrate 3-strike incident opening &amp; recovery.
         </span>
       </div>
       <div
@@ -58,21 +58,24 @@ export function DemoFlakyControls() {
         role="group"
         aria-label="Demo endpoint mode"
       >
-        {MODES.map((item) => (
-          <button
-            key={item.value}
-            type="button"
-            disabled={updating}
-            onClick={() => handleModeChange(item.value)}
-            className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-              mode === item.value
-                ? 'bg-blue-600 text-white'
-                : 'border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
+        {MODES.map((item) => {
+          const active = mode === item.value;
+          return (
+            <button
+              key={item.value}
+              type="button"
+              disabled={updating}
+              onClick={() => handleModeChange(item.value)}
+              className={`font-mono-ui rounded-[2px] border px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.1em] transition-colors ${
+                active
+                  ? 'border-[var(--pd-brand)] bg-[var(--pd-brand)] text-white'
+                  : 'border-[var(--pd-border-strong)] bg-[var(--pd-surface)] text-[var(--pd-text-muted)] hover:border-[var(--pd-brand)] hover:text-[var(--pd-text)]'
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

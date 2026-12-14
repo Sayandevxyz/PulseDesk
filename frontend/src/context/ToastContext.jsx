@@ -11,15 +11,15 @@ import {
 const ToastContext = createContext(null);
 
 const TONE_CLASSES = {
-  success: 'border-emerald-500/30 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100',
-  error: 'border-rose-500/40 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100',
-  info: 'border-blue-500/30 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100',
+  success: 'border-emerald-600/35 bg-[var(--pd-surface)] text-[var(--pd-text)]',
+  error: 'border-rose-600/40 bg-[var(--pd-surface)] text-[var(--pd-text)]',
+  info: 'border-[var(--pd-brand)]/40 bg-[var(--pd-surface)] text-[var(--pd-text)]',
 };
 
 const DOT_CLASSES = {
   success: 'bg-emerald-500',
   error: 'bg-rose-500',
-  info: 'bg-blue-500',
+  info: 'bg-[var(--pd-brand)]',
 };
 
 function ToastCard({ toast, onDismiss }) {
@@ -56,22 +56,22 @@ function ToastCard({ toast, onDismiss }) {
       onMouseLeave={handleResume}
       onFocus={handlePause}
       onBlur={handleResume}
-      className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border p-3.5 shadow-lg ${
+      className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-[2px] border p-3.5 shadow-sm ${
         TONE_CLASSES[toast.type] || TONE_CLASSES.info
       }`}
     >
       <span
         aria-hidden="true"
-        className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${
+        className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
           DOT_CLASSES[toast.type] || DOT_CLASSES.info
         }`}
       />
-      <p className="flex-1 text-sm font-medium leading-snug">{toast.message}</p>
+      <p className="flex-1 text-sm leading-snug">{toast.message}</p>
       <button
         type="button"
         onClick={() => onDismiss(toast.id)}
         aria-label="Dismiss notification"
-        className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+        className="rounded-[2px] p-1 text-[var(--pd-text-muted)] hover:bg-[var(--pd-surface-muted)] hover:text-[var(--pd-text)]"
       >
         <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
           <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
@@ -90,7 +90,6 @@ export function ToastProvider({ children }) {
   }, []);
 
   const showToast = useCallback((message, type = 'info') => {
-    // Avoid surfacing background toasts while an interactive modal dialog is open
     if (document.querySelector('dialog[open]')) {
       return;
     }
@@ -105,7 +104,7 @@ export function ToastProvider({ children }) {
       try {
         el.showPopover();
       } catch {
-        // Ignore if popover cannot be shown in the current environment
+        // Ignore if popover cannot be shown
       }
     } else if (toasts.length === 0 && el.matches(':popover-open')) {
       try {
@@ -135,7 +134,7 @@ export function ToastProvider({ children }) {
         role="region"
         aria-label="Notifications"
         aria-live="polite"
-        className="toast-popover pointer-events-none fixed right-4 bottom-4 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2.5"
+        className="toast-popover pointer-events-none fixed right-5 bottom-5 z-50 flex w-[calc(100vw-2.5rem)] max-w-sm flex-col gap-2.5"
       >
         {toasts.map((toast) => (
           <ToastCard key={toast.id} toast={toast} onDismiss={dismiss} />
