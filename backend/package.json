@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
+    "dev:memory": "node scripts/devMemory.js",
     "test": "jest --runInBand --forceExit",
     "test:coverage": "jest --runInBand --coverage --forceExit",
     "lint": "eslint .",
