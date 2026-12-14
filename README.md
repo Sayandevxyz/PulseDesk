@@ -147,7 +147,6 @@ docker compose up --build
 | --- | --- |
 | Operations Dashboard | `docs/screenshots/dashboard.png` |
 | Monitored Services & `/demo/flaky` Controls | `docs/screenshots/services.png` |
-| Service Detail (Latency Chart & Check History) | `docs/screenshots/service-detail.png` |
 | Incident Timeline & Postmortem | `docs/screenshots/incident-detail.png` |
 | Dark Mode Preview | `docs/screenshots/dark-mode.png` |
 | End-to-End Demo Recording | `docs/screenshots/demo.gif` (or video link) |
