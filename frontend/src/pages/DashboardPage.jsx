@@ -47,15 +47,12 @@ export function DashboardPage() {
 
   if (error) {
     return (
-      <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-6 text-sm text-rose-700 dark:text-rose-300">
-        <p className="font-semibold">Unable to load dashboard metrics</p>
-        <p className="mt-1">{error}</p>
-        <button
-          type="button"
-          onClick={() => refetch()}
-          className="mt-4 rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700"
-        >
-          Retry
+      <div className="pd-card border-rose-500/40 p-6 text-sm text-rose-700 dark:text-rose-300">
+        <p className="pd-mono-label text-rose-600 dark:text-rose-400">Telemetry Unavailable</p>
+        <p className="mt-2">{error}</p>
+        <button type="button" onClick={() => refetch()} className="pd-btn-primary mt-4">
+          <span>Retry</span>
+          <span aria-hidden="true">→</span>
         </button>
       </div>
     );
@@ -67,114 +64,190 @@ export function DashboardPage() {
   const breakdown = data?.serviceBreakdown || [];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Operations Dashboard</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Live service availability, latency telemetry, and incident metrics.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div
-            role="group"
-            aria-label="Time window"
-            className="inline-flex rounded-lg border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900"
-          >
-            {WINDOWS.map((win) => (
-              <button
-                key={win}
-                type="button"
-                onClick={() => setWindowRange(win)}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
-                  windowRange === win
-                    ? 'bg-blue-600 text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-                }`}
-              >
-                {win}
-              </button>
-            ))}
+    <div className="space-y-8">
+      {/* Editorial Hero Header with Soft Ambient Glow */}
+      <section className="pd-hero-glow pd-card px-6 py-8 sm:px-8 sm:py-10">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-2xl">
+            <p className="pd-eyebrow">Real-Time Reliability Telemetry</p>
+            <h1 className="font-serif-display mt-3 text-4xl sm:text-[2.75rem]">
+              Service uptime &amp;{' '}
+              <span className="text-[var(--pd-brand)]">incident velocity.</span>
+            </h1>
+            <p className="mt-3 text-sm text-[var(--pd-text-muted)] [text-wrap:pretty] sm:text-base">
+              Continuous endpoint health checks, noise-resistant 3-strike alerting, and recovery
+              analytics across your monitored stack.
+            </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setModalOpen(true)}
-            className="rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-          >
-            + Add Service
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <div
+              role="group"
+              aria-label="Time window"
+              className="inline-flex rounded-[2px] border border-[var(--pd-border-strong)] bg-[var(--pd-surface)] p-0.5"
+            >
+              {WINDOWS.map((win) => (
+                <button
+                  key={win}
+                  type="button"
+                  onClick={() => setWindowRange(win)}
+                  className={`font-mono-ui rounded-[1px] px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] transition-colors ${
+                    windowRange === win
+                      ? 'bg-[var(--pd-brand)] text-white'
+                      : 'text-[var(--pd-text-muted)] hover:text-[var(--pd-text)]'
+                  }`}
+                >
+                  {win}
+                </button>
+              ))}
+            </div>
+
+            <button type="button" onClick={() => setModalOpen(true)} className="pd-btn-primary">
+              <span>Add Service</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
         </div>
-      </div>
+      </section>
 
       <DemoFlakyControls />
 
+      {/* KPI Cards with Accent Gradient Icon Tiles */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Overall Uptime ({windowRange})
-          </p>
-          <p className="mt-2 text-3xl font-bold tracking-tight">
+        <div className="pd-card p-6">
+          <div className="flex items-center justify-between">
+            <span className="pd-mono-label text-[var(--pd-text-muted)]">
+              Uptime ({windowRange})
+            </span>
+            <span
+              className="pd-tile-blue-cyan flex h-8 w-8 items-center justify-center rounded-[2px] text-white"
+              aria-hidden="true"
+            >
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3 12h4l3-7 4 14 3-7h4" />
+              </svg>
+            </span>
+          </div>
+          <p className="font-serif-display mt-4 text-4xl tabular-nums">
             {formatUptime(summary.overallUptimePct)}
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Across {summary.totalChecks ?? 0} recorded checks
+          <p className="mt-2 text-xs text-[var(--pd-text-muted)]">
+            Across {summary.totalChecks ?? 0} recorded probes
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Avg Response Time
-          </p>
-          <p className="mt-2 text-3xl font-bold tracking-tight">
+        <div className="pd-card p-6">
+          <div className="flex items-center justify-between">
+            <span className="pd-mono-label text-[var(--pd-text-muted)]">Avg Latency</span>
+            <span
+              className="pd-tile-emerald flex h-8 w-8 items-center justify-center rounded-[2px] text-white"
+              aria-hidden="true"
+            >
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path strokeLinecap="round" d="M12 7v5l3 2" />
+              </svg>
+            </span>
+          </div>
+          <p className="font-serif-display mt-4 text-4xl tabular-nums">
             {formatDuration(summary.avgResponseTimeMs)}
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-2 text-xs text-[var(--pd-text-muted)]">
             {summary.upServices ?? 0} of {summary.totalServices ?? 0} services operational
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Open Incidents
-          </p>
+        <div className="pd-card p-6">
+          <div className="flex items-center justify-between">
+            <span className="pd-mono-label text-[var(--pd-text-muted)]">Open Incidents</span>
+            <span
+              className="pd-tile-orange flex h-8 w-8 items-center justify-center rounded-[2px] text-white"
+              aria-hidden="true"
+            >
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"
+                />
+              </svg>
+            </span>
+          </div>
           <p
-            className={`mt-2 text-3xl font-bold tracking-tight ${
+            className={`font-serif-display mt-4 text-4xl tabular-nums ${
               summary.openIncidentsCount > 0 ? 'text-rose-600 dark:text-rose-400' : ''
             }`}
           >
             {summary.openIncidentsCount ?? 0}
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-2 text-xs text-[var(--pd-text-muted)]">
             {summary.downServices ?? 0} down · {summary.degradedServices ?? 0} degraded
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Mean Time To Recovery
+        <div className="pd-card p-6">
+          <div className="flex items-center justify-between">
+            <span className="pd-mono-label text-[var(--pd-text-muted)]">Mean Recovery</span>
+            <span
+              className="pd-tile-purple-pink flex h-8 w-8 items-center justify-center rounded-[2px] text-white"
+              aria-hidden="true"
+            >
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M4 12a8 8 0 0 1 14.93-4M20 12a8 8 0 0 1-14.93 4"
+                />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M20 4v4h-4M4 20v-4h4" />
+              </svg>
+            </span>
+          </div>
+          <p className="font-serif-display mt-4 text-4xl tabular-nums">
+            {formatDuration(summary.mttrMs)}
           </p>
-          <p className="mt-2 text-3xl font-bold tracking-tight">{formatDuration(summary.mttrMs)}</p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {summary.resolvedIncidentsCount ?? 0} resolved incidents
+          <p className="mt-2 text-xs text-[var(--pd-text-muted)]">
+            MTTR across {summary.resolvedIncidentsCount ?? 0} resolved incidents
           </p>
         </div>
       </div>
 
+      {/* Chart + Open Incidents */}
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 lg:col-span-2">
-          <div className="mb-4 flex items-center justify-between">
+        <section className="pd-card p-6 lg:col-span-2">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold">Uptime & Latency Trend</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Bucketed availability (%) over the selected {windowRange} window
-              </p>
+              <p className="pd-eyebrow">Availability Curve</p>
+              <h2 className="font-serif-display mt-1 text-2xl">Uptime &amp; Latency Trend</h2>
             </div>
+            <span className="pd-mono-label text-[var(--pd-text-muted)]">Window: {windowRange}</span>
           </div>
 
           {trend.length === 0 ? (
-            <div className="flex h-64 items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+            <div className="flex h-64 items-center justify-center border border-dashed border-[var(--pd-border)] text-sm text-[var(--pd-text-muted)]">
               No check telemetry recorded in this window yet. Add a service or click Check Now.
             </div>
           ) : (
@@ -183,29 +256,39 @@ export function DashboardPage() {
                 <AreaChart data={trend} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
                   <defs>
                     <linearGradient id="uptimeFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#2563eb" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#2563eb" stopOpacity={0.02} />
+                      <stop offset="5%" stopColor="#2F6BFF" stopOpacity={0.28} />
+                      <stop offset="95%" stopColor="#2F6BFF" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" strokeOpacity={0.2} />
-                  <XAxis dataKey="label" tick={{ fontSize: 12 }} stroke="#94a3b8" />
-                  <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 12 }} stroke="#94a3b8" />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fontSize: 11, fontFamily: 'IBM Plex Mono' }}
+                    stroke="#64748b"
+                  />
+                  <YAxis
+                    domain={[0, 100]}
+                    unit="%"
+                    tick={{ fontSize: 11, fontFamily: 'IBM Plex Mono' }}
+                    stroke="#64748b"
+                  />
                   <Tooltip
                     formatter={(value, name) =>
                       name === 'uptimePct' ? [`${value}%`, 'Uptime'] : [`${value}ms`, 'Avg Latency']
                     }
                     contentStyle={{
-                      borderRadius: '0.75rem',
-                      borderColor: '#334155',
-                      backgroundColor: '#0f172a',
-                      color: '#f8fafc',
+                      borderRadius: '2px',
+                      borderColor: '#1f2a44',
+                      backgroundColor: '#0b1020',
+                      color: '#f3f6ff',
                       fontSize: '12px',
+                      fontFamily: 'IBM Plex Mono',
                     }}
                   />
                   <Area
                     type="monotone"
                     dataKey="uptimePct"
-                    stroke="#2563eb"
+                    stroke="#2F6BFF"
                     strokeWidth={2}
                     fill="url(#uptimeFill)"
                   />
@@ -215,25 +298,28 @@ export function DashboardPage() {
           )}
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-semibold">Active Open Incidents</h2>
+        <section className="pd-card p-6">
+          <div className="mb-5 flex items-center justify-between">
+            <div>
+              <p className="pd-eyebrow">Active Queue</p>
+              <h2 className="font-serif-display mt-1 text-2xl">Open Incidents</h2>
+            </div>
             <Link
               to="/incidents"
-              className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
+              className="pd-mono-label text-[11px] text-[var(--pd-brand)] hover:underline"
             >
-              View all
+              View all →
             </Link>
           </div>
 
           {openIncidents.length === 0 ? (
-            <div className="flex h-60 flex-col items-center justify-center rounded-lg border border-dashed border-emerald-500/30 bg-emerald-500/5 p-4 text-center">
-              <span className="mb-2 h-2.5 w-2.5 rounded-full bg-emerald-500" />
-              <p className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
-                All clear — zero open incidents
+            <div className="flex h-60 flex-col items-center justify-center rounded-[2px] border border-dashed border-emerald-600/30 bg-emerald-500/5 p-5 text-center">
+              <span className="mb-3 h-2.5 w-2.5 rounded-full bg-[var(--pd-live)]" />
+              <p className="font-serif-display text-xl text-emerald-800 dark:text-emerald-300">
+                All systems operational
               </p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Incidents open automatically after 3 consecutive failed checks.
+              <p className="mt-1.5 text-xs text-[var(--pd-text-muted)] [text-wrap:pretty]">
+                Incidents open automatically after 3 consecutive failed health checks.
               </p>
             </div>
           ) : (
@@ -241,18 +327,18 @@ export function DashboardPage() {
               {openIncidents.map((incident) => (
                 <li
                   key={incident._id}
-                  className="rounded-lg border border-rose-500/25 bg-rose-500/5 p-3"
+                  className="rounded-[2px] border border-rose-500/30 bg-rose-500/5 p-3.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <Link
                       to={`/incidents/${incident._id}`}
-                      className="text-sm font-semibold hover:underline"
+                      className="text-sm font-semibold text-[var(--pd-text)] hover:text-[var(--pd-brand)] hover:underline"
                     >
                       {incident.title}
                     </Link>
                     <SeverityBadge severity={incident.severity} />
                   </div>
-                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                  <p className="font-mono-ui mt-1.5 text-[11px] text-[var(--pd-text-muted)]">
                     Started {formatRelativeTime(incident.startedAt)}
                   </p>
                 </li>
@@ -262,16 +348,20 @@ export function DashboardPage() {
         </section>
       </div>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 id="dash-services-heading" className="text-base font-semibold">
-            Service Health Summary
-          </h2>
+      {/* Service Health Summary Table */}
+      <section className="pd-card p-6">
+        <div className="mb-5 flex items-center justify-between">
+          <div>
+            <p className="pd-eyebrow">Endpoint Matrix</p>
+            <h2 id="dash-services-heading" className="font-serif-display mt-1 text-2xl">
+              Service Health Summary
+            </h2>
+          </div>
           <Link
             to="/services"
-            className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
+            className="pd-mono-label text-[11px] text-[var(--pd-brand)] hover:underline"
           >
-            Manage services
+            Manage services →
           </Link>
         </div>
 
@@ -280,12 +370,9 @@ export function DashboardPage() {
             title="No monitored services yet"
             description="Add your first HTTP/HTTPS endpoint to start tracking uptime, latency, and automatic incidents."
             action={
-              <button
-                type="button"
-                onClick={() => setModalOpen(true)}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-              >
-                Add your first service
+              <button type="button" onClick={() => setModalOpen(true)} className="pd-btn-primary">
+                <span>Add First Service</span>
+                <span aria-hidden="true">→</span>
               </button>
             }
           />
@@ -298,38 +385,41 @@ export function DashboardPage() {
           >
             <table className="text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-white text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-                  <th className="py-2.5 pr-4 font-semibold">Service</th>
-                  <th className="py-2.5 pr-4 font-semibold">Status</th>
-                  <th className="py-2.5 pr-4 font-semibold">Uptime</th>
-                  <th className="py-2.5 pr-4 font-semibold">Avg Latency</th>
-                  <th className="py-2.5 font-semibold">Checks</th>
+                <tr className="border-b border-[var(--pd-border)] bg-[var(--pd-surface)] text-[var(--pd-text-muted)]">
+                  <th className="pd-mono-label py-3 pr-4">Service</th>
+                  <th className="pd-mono-label py-3 pr-4">Status</th>
+                  <th className="pd-mono-label py-3 pr-4">Uptime</th>
+                  <th className="pd-mono-label py-3 pr-4">Avg Latency</th>
+                  <th className="pd-mono-label py-3">Checks</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+              <tbody className="divide-y divide-[var(--pd-border)]">
                 {breakdown.map((item) => (
-                  <tr key={item.serviceId}>
-                    <td data-label="Service" className="py-3 pr-4">
+                  <tr key={item.serviceId} className="hover:bg-[var(--pd-surface-muted)]/60">
+                    <td data-label="Service" className="py-3.5 pr-4">
                       <Link
                         to={`/services/${item.serviceId}`}
-                        className="font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                        className="font-semibold text-[var(--pd-text)] hover:text-[var(--pd-brand)] hover:underline"
                       >
                         {item.name}
                       </Link>
-                      <div className="max-w-xs truncate text-xs text-slate-500 dark:text-slate-400">
+                      <div className="font-mono-ui max-w-xs truncate text-xs text-[var(--pd-text-muted)]">
                         {item.url}
                       </div>
                     </td>
-                    <td data-label="Status" className="py-3 pr-4">
+                    <td data-label="Status" className="py-3.5 pr-4">
                       <StatusBadge status={item.currentStatus} />
                     </td>
-                    <td data-label="Uptime" className="py-3 pr-4 font-medium">
+                    <td data-label="Uptime" className="py-3.5 pr-4 font-medium tabular-nums">
                       {formatUptime(item.uptimePct)}
                     </td>
-                    <td data-label="Avg Latency" className="py-3 pr-4">
+                    <td data-label="Avg Latency" className="py-3.5 pr-4 tabular-nums">
                       {formatDuration(item.avgResponseTimeMs)}
                     </td>
-                    <td data-label="Checks" className="py-3 text-slate-600 dark:text-slate-400">
+                    <td
+                      data-label="Checks"
+                      className="font-mono-ui py-3.5 text-xs text-[var(--pd-text-muted)] tabular-nums"
+                    >
                       {item.totalChecks}
                     </td>
                   </tr>

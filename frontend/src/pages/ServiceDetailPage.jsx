@@ -108,13 +108,10 @@ export function ServiceDetailPage() {
   if (error || !data?.service) {
     return (
       <div className="space-y-4">
-        <Link
-          to="/services"
-          className="text-sm font-medium text-blue-600 hover:underline dark:text-blue-400"
-        >
+        <Link to="/services" className="pd-mono-label text-[var(--pd-brand)] hover:underline">
           ← Back to services
         </Link>
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-5 text-sm text-rose-700 dark:text-rose-300">
+        <div className="pd-card border-rose-500/40 p-5 text-sm text-rose-700 dark:text-rose-300">
           {error || 'Service not found.'}
         </div>
       </div>
@@ -133,100 +130,106 @@ export function ServiceDetailPage() {
   }));
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <Link
-            to="/services"
-            className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
-          >
-            ← Back to services
-          </Link>
-          <div className="mt-2 flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight">{service.name}</h1>
-            <StatusBadge status={service.currentStatus} />
-            {!service.isActive ? (
-              <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                Paused
-              </span>
-            ) : null}
-          </div>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            {service.url} · Every {service.intervalSeconds}s · Expects HTTP {service.expectedStatus}{' '}
-            · Timeout {service.timeoutMs}ms
-          </p>
-        </div>
+    <div className="space-y-7">
+      <section className="pd-hero-glow pd-card px-6 py-8 sm:px-8">
+        <Link
+          to="/services"
+          className="pd-mono-label inline-flex items-center gap-1.5 text-[var(--pd-brand)] hover:underline"
+        >
+          <span aria-hidden="true">←</span>
+          <span>Back to services</span>
+        </Link>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={checking}
-            onClick={handleCheckNow}
-            className="rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
-          >
-            {checking ? 'Checking...' : 'Check Now'}
-          </button>
-          <button
-            type="button"
-            onClick={handleToggleActive}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
-          >
-            {service.isActive ? 'Pause' : 'Resume'}
-          </button>
-          <button
-            type="button"
-            onClick={() => setEditOpen(true)}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
-          >
-            Edit
-          </button>
-          <button
-            type="button"
-            onClick={() => setDeleteOpen(true)}
-            className="rounded-lg border border-rose-300 px-3 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/50"
-          >
-            Delete
-          </button>
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="font-serif-display text-3xl sm:text-[2.5rem]">{service.name}</h1>
+              <StatusBadge status={service.currentStatus} />
+              {!service.isActive ? (
+                <span className="font-mono-ui rounded-[2px] border border-[var(--pd-border-strong)] bg-[var(--pd-surface-muted)] px-2 py-0.5 text-[11px] uppercase tracking-[0.12em] text-[var(--pd-text-muted)]">
+                  Paused
+                </span>
+              ) : null}
+            </div>
+            <p className="font-mono-ui mt-2.5 break-all text-xs text-[var(--pd-text-muted)]">
+              {service.url} · EVERY {service.intervalSeconds}S · EXPECTS HTTP{' '}
+              {service.expectedStatus} · TIMEOUT {service.timeoutMs}MS
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={checking}
+              onClick={handleCheckNow}
+              className="pd-btn-primary"
+            >
+              <span>{checking ? 'Probing...' : 'Check Now'}</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button type="button" onClick={handleToggleActive} className="pd-btn-secondary">
+              {service.isActive ? 'Pause' : 'Resume'}
+            </button>
+            <button type="button" onClick={() => setEditOpen(true)} className="pd-btn-secondary">
+              Edit
+            </button>
+            <button type="button" onClick={() => setDeleteOpen(true)} className="pd-btn-danger">
+              Delete
+            </button>
+          </div>
         </div>
-      </div>
+      </section>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium uppercase text-slate-500 dark:text-slate-400">
-            Historical Uptime
+        <div className="pd-card p-6">
+          <div className="flex items-center justify-between">
+            <span className="pd-mono-label text-[var(--pd-text-muted)]">Historical Uptime</span>
+            <span className="pd-tile-blue-cyan h-6 w-6 rounded-[2px]" aria-hidden="true" />
+          </div>
+          <p className="font-serif-display mt-3 text-4xl tabular-nums">
+            {formatUptime(stats?.uptimePct)}
           </p>
-          <p className="mt-2 text-2xl font-bold">{formatUptime(stats?.uptimePct)}</p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-2 text-xs text-[var(--pd-text-muted)]">
             {stats?.upChecks ?? 0} passed out of {stats?.totalChecks ?? 0}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium uppercase text-slate-500 dark:text-slate-400">
-            Average Latency
+        <div className="pd-card p-6">
+          <div className="flex items-center justify-between">
+            <span className="pd-mono-label text-[var(--pd-text-muted)]">Average Latency</span>
+            <span className="pd-tile-emerald h-6 w-6 rounded-[2px]" aria-hidden="true" />
+          </div>
+          <p className="font-serif-display mt-3 text-4xl tabular-nums">
+            {formatDuration(stats?.avgResponseTimeMs)}
           </p>
-          <p className="mt-2 text-2xl font-bold">{formatDuration(stats?.avgResponseTimeMs)}</p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-2 text-xs text-[var(--pd-text-muted)]">
             Last check: {formatDuration(service.lastResponseTimeMs)}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium uppercase text-slate-500 dark:text-slate-400">
-            Failure Streak
+        <div className="pd-card p-6">
+          <div className="flex items-center justify-between">
+            <span className="pd-mono-label text-[var(--pd-text-muted)]">Failure Streak</span>
+            <span className="pd-tile-orange h-6 w-6 rounded-[2px]" aria-hidden="true" />
+          </div>
+          <p className="font-serif-display mt-3 text-4xl tabular-nums">
+            {service.consecutiveFailures} / 3
           </p>
-          <p className="mt-2 text-2xl font-bold">{service.consecutiveFailures} / 3</p>
-          <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-2 truncate text-xs text-[var(--pd-text-muted)]">
             {service.lastError || 'No active errors'}
           </p>
         </div>
       </div>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">Response Time (Recent 30 Checks)</h2>
+      <section className="pd-card p-6">
+        <div className="mb-4">
+          <p className="pd-eyebrow">Latency Telemetry</p>
+          <h2 className="font-serif-display mt-1 text-2xl">Response Time (Recent 30 Checks)</h2>
+        </div>
+
         {chartData.length === 0 ? (
-          <div className="flex h-56 items-center justify-center text-sm text-slate-500 dark:text-slate-400">
-            No checks recorded yet. Click "Check Now" to record the first probe.
+          <div className="flex h-56 items-center justify-center border border-dashed border-[var(--pd-border)] text-sm text-[var(--pd-text-muted)]">
+            No checks recorded yet. Click &ldquo;Check Now&rdquo; to record the first probe.
           </div>
         ) : (
           <div className="mt-4 h-60 w-full">
@@ -234,27 +237,36 @@ export function ServiceDetailPage() {
               <AreaChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
                 <defs>
                   <linearGradient id="latencyFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0.02} />
+                    <stop offset="5%" stopColor="#2F6BFF" stopOpacity={0.28} />
+                    <stop offset="95%" stopColor="#2F6BFF" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" strokeOpacity={0.2} />
-                <XAxis dataKey="time" tick={{ fontSize: 11 }} stroke="#94a3b8" />
-                <YAxis unit="ms" tick={{ fontSize: 11 }} stroke="#94a3b8" />
+                <XAxis
+                  dataKey="time"
+                  tick={{ fontSize: 11, fontFamily: 'IBM Plex Mono' }}
+                  stroke="#64748b"
+                />
+                <YAxis
+                  unit="ms"
+                  tick={{ fontSize: 11, fontFamily: 'IBM Plex Mono' }}
+                  stroke="#64748b"
+                />
                 <Tooltip
                   formatter={(value) => [`${value} ms`, 'Response Time']}
                   contentStyle={{
-                    borderRadius: '0.75rem',
-                    borderColor: '#334155',
-                    backgroundColor: '#0f172a',
-                    color: '#f8fafc',
+                    borderRadius: '2px',
+                    borderColor: '#1f2a44',
+                    backgroundColor: '#0b1020',
+                    color: '#f3f6ff',
                     fontSize: '12px',
+                    fontFamily: 'IBM Plex Mono',
                   }}
                 />
                 <Area
                   type="monotone"
                   dataKey="responseTimeMs"
-                  stroke="#10b981"
+                  stroke="#2F6BFF"
                   strokeWidth={2}
                   fill="url(#latencyFill)"
                 />
@@ -264,11 +276,14 @@ export function ServiceDetailPage() {
         )}
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="checks-history-heading" className="text-base font-semibold">
-            Check History
-          </h2>
+      <section className="pd-card p-6">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="pd-eyebrow">Audit Log</p>
+            <h2 id="checks-history-heading" className="font-serif-display mt-1 text-2xl">
+              Check History
+            </h2>
+          </div>
           <select
             aria-label="Filter check history by status"
             value={statusFilter}
@@ -276,7 +291,7 @@ export function ServiceDetailPage() {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium dark:border-slate-700 dark:bg-slate-950"
+            className="pd-input font-mono-ui w-auto text-xs uppercase tracking-[0.1em]"
           >
             <option value="">All checks</option>
             <option value="up">Up only</option>
@@ -285,7 +300,7 @@ export function ServiceDetailPage() {
         </div>
 
         {!items || items.length === 0 ? (
-          <p className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+          <p className="py-10 text-center text-sm text-[var(--pd-text-muted)]">
             No check entries match this filter.
           </p>
         ) : (
@@ -298,36 +313,33 @@ export function ServiceDetailPage() {
             >
               <table className="text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-white text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-                    <th className="py-2.5 pr-4 font-semibold">Timestamp</th>
-                    <th className="py-2.5 pr-4 font-semibold">Status</th>
-                    <th className="py-2.5 pr-4 font-semibold">HTTP Code</th>
-                    <th className="py-2.5 pr-4 font-semibold">Latency</th>
-                    <th className="py-2.5 font-semibold">Notes / Error</th>
+                  <tr className="border-b border-[var(--pd-border)] bg-[var(--pd-surface)] text-[var(--pd-text-muted)]">
+                    <th className="pd-mono-label py-3 pr-4">Timestamp</th>
+                    <th className="pd-mono-label py-3 pr-4">Status</th>
+                    <th className="pd-mono-label py-3 pr-4">HTTP</th>
+                    <th className="pd-mono-label py-3 pr-4">Latency</th>
+                    <th className="pd-mono-label py-3">Notes / Error</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tbody className="divide-y divide-[var(--pd-border)]">
                   {items.map((check) => (
-                    <tr key={check._id}>
+                    <tr key={check._id} className="hover:bg-[var(--pd-surface-muted)]/50">
                       <td
                         data-label="Timestamp"
-                        className="py-2.5 pr-4 text-xs text-slate-600 dark:text-slate-300"
+                        className="font-mono-ui py-3 pr-4 text-xs text-[var(--pd-text-muted)]"
                       >
                         {formatDateTime(check.checkedAt)}
                       </td>
-                      <td data-label="Status" className="py-2.5 pr-4">
+                      <td data-label="Status" className="py-3 pr-4">
                         <StatusBadge status={check.status} />
                       </td>
-                      <td data-label="HTTP Code" className="py-2.5 pr-4 font-mono text-xs">
+                      <td data-label="HTTP" className="font-mono-ui py-3 pr-4 text-xs">
                         {check.statusCode ?? '—'}
                       </td>
-                      <td data-label="Latency" className="py-2.5 pr-4">
+                      <td data-label="Latency" className="py-3 pr-4 tabular-nums">
                         {formatDuration(check.responseTimeMs)}
                       </td>
-                      <td
-                        data-label="Error"
-                        className="py-2.5 text-xs text-slate-600 dark:text-slate-400"
-                      >
+                      <td data-label="Error" className="py-3 text-xs text-[var(--pd-text-muted)]">
                         {check.error || 'Healthy response'}
                       </td>
                     </tr>
@@ -336,8 +348,8 @@ export function ServiceDetailPage() {
               </table>
             </div>
 
-            <div className="mt-4 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-              <span>
+            <div className="mt-5 flex items-center justify-between border-t border-[var(--pd-border)] pt-4 text-xs text-[var(--pd-text-muted)]">
+              <span className="font-mono-ui uppercase tracking-[0.1em]">
                 Page {pagination.page} of {pagination.totalPages} ({pagination.totalItems} total)
               </span>
               <div className="flex gap-2">
@@ -345,17 +357,17 @@ export function ServiceDetailPage() {
                   type="button"
                   disabled={pagination.page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="rounded-lg border border-slate-300 px-3 py-1 font-medium hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
+                  className="pd-btn-secondary px-3 py-1.5 text-[11px]"
                 >
-                  Previous
+                  ← Prev
                 </button>
                 <button
                   type="button"
                   disabled={pagination.page >= pagination.totalPages}
                   onClick={() => setPage((p) => p + 1)}
-                  className="rounded-lg border border-slate-300 px-3 py-1 font-medium hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
+                  className="pd-btn-secondary px-3 py-1.5 text-[11px]"
                 >
-                  Next
+                  Next →
                 </button>
               </div>
             </div>

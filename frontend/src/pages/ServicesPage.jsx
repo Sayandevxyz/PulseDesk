@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   checkServiceNow,
   createService,
@@ -19,6 +19,7 @@ import { DemoFlakyControls } from '../components/DemoFlakyControls';
 import { formatDuration, formatRelativeTime } from '../utils/formatters';
 
 export function ServicesPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [formOpen, setFormOpen] = useState(false);
@@ -27,6 +28,23 @@ export function ServicesPage() {
   const [deletingLoading, setDeletingLoading] = useState(false);
   const [checkingId, setCheckingId] = useState(null);
   const toast = useToast();
+
+  useEffect(() => {
+    if (searchParams.get('add') === '1') {
+      setEditingService(null);
+      setFormOpen(true);
+    }
+  }, [searchParams]);
+
+  const closeFormModal = () => {
+    setFormOpen(false);
+    setEditingService(null);
+    if (searchParams.has('add')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('add');
+      setSearchParams(next, { replace: true });
+    }
+  };
 
   const {
     data: services,
@@ -52,7 +70,7 @@ export function ServicesPage() {
       await createService(payload);
       toast.success(`Added "${payload.name}"`);
     }
-    setEditingService(null);
+    closeFormModal();
     await refetch({ silent: true });
   };
 
@@ -99,28 +117,32 @@ export function ServicesPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 id="services-heading" className="text-2xl font-bold tracking-tight">
-            Monitored Services
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Configure HTTP/HTTPS probes, inspect failure streaks, and trigger instant checks.
-          </p>
-        </div>
+    <div className="space-y-7">
+      <section className="pd-hero-glow pd-card px-6 py-8 sm:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="pd-eyebrow">Service Inventory</p>
+            <h1 id="services-heading" className="font-serif-display mt-3 text-4xl sm:text-[2.5rem]">
+              Monitored <span className="text-[var(--pd-brand)]">HTTP endpoints.</span>
+            </h1>
+            <p className="mt-2.5 max-w-2xl text-sm text-[var(--pd-text-muted)] [text-wrap:pretty]">
+              Configure check intervals, inspect failure streaks, and execute instant manual probes.
+            </p>
+          </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setEditingService(null);
-            setFormOpen(true);
-          }}
-          className="rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-        >
-          + Add Service
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={() => {
+              setEditingService(null);
+              setFormOpen(true);
+            }}
+            className="pd-btn-primary"
+          >
+            <span>Add Service</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
 
       <DemoFlakyControls />
 
@@ -135,7 +157,7 @@ export function ServicesPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by service name or URL..."
-            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
+            className="pd-input"
           />
         </div>
 
@@ -147,7 +169,7 @@ export function ServicesPage() {
             id="service-status-filter"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
+            className="pd-input font-mono-ui text-xs uppercase tracking-[0.1em]"
           >
             <option value="">All statuses</option>
             <option value="up">Operational</option>
@@ -161,7 +183,7 @@ export function ServicesPage() {
       {loading ? (
         <TableSkeleton rows={4} />
       ) : error ? (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-5 text-sm text-rose-700 dark:text-rose-300">
+        <div className="pd-card border-rose-500/40 p-5 text-sm text-rose-700 dark:text-rose-300">
           {error}
         </div>
       ) : !services || services.length === 0 ? (
@@ -180,9 +202,10 @@ export function ServicesPage() {
                   setEditingService(null);
                   setFormOpen(true);
                 }}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                className="pd-btn-primary"
               >
-                + Add Service
+                <span>Add Service</span>
+                <span aria-hidden="true">→</span>
               </button>
             ) : null
           }
@@ -192,47 +215,47 @@ export function ServicesPage() {
           tabIndex={0}
           role="region"
           aria-labelledby="services-heading"
-          className="table-wrapper responsive-table rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+          className="table-wrapper responsive-table pd-card"
         >
           <table className="text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-                <th className="px-4 py-3 font-semibold">Service</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 font-semibold">Interval</th>
-                <th className="px-4 py-3 font-semibold">Last Latency</th>
-                <th className="px-4 py-3 font-semibold">Last Checked</th>
-                <th className="px-4 py-3 text-right font-semibold">Actions</th>
+              <tr className="border-b border-[var(--pd-border)] bg-[var(--pd-surface-muted)]/70 text-[var(--pd-text-muted)]">
+                <th className="pd-mono-label px-5 py-3.5">Service</th>
+                <th className="pd-mono-label px-5 py-3.5">Status</th>
+                <th className="pd-mono-label px-5 py-3.5">Interval</th>
+                <th className="pd-mono-label px-5 py-3.5">Latency</th>
+                <th className="pd-mono-label px-5 py-3.5">Last Checked</th>
+                <th className="pd-mono-label px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody className="divide-y divide-[var(--pd-border)]">
               {services.map((svc) => (
-                <tr key={svc._id}>
-                  <td data-label="Service" className="px-4 py-3.5">
+                <tr key={svc._id} className="hover:bg-[var(--pd-surface-muted)]/50">
+                  <td data-label="Service" className="px-5 py-4">
                     <div className="flex items-center gap-2">
                       <Link
                         to={`/services/${svc._id}`}
-                        className="font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                        className="font-semibold text-[var(--pd-text)] hover:text-[var(--pd-brand)] hover:underline"
                       >
                         {svc.name}
                       </Link>
                       {!svc.isActive ? (
-                        <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                        <span className="font-mono-ui rounded-[2px] border border-[var(--pd-border-strong)] bg-[var(--pd-surface-muted)] px-1.5 py-0.5 text-[10px] uppercase tracking-[0.1em] text-[var(--pd-text-muted)]">
                           Paused
                         </span>
                       ) : null}
                     </div>
-                    <div className="max-w-xs truncate text-xs text-slate-500 dark:text-slate-400">
+                    <div className="font-mono-ui mt-0.5 max-w-xs truncate text-xs text-[var(--pd-text-muted)]">
                       {svc.url}
                     </div>
                   </td>
 
-                  <td data-label="Status" className="px-4 py-3.5">
+                  <td data-label="Status" className="px-5 py-4">
                     <div className="flex items-center gap-2">
                       <StatusBadge status={svc.currentStatus} />
                       {svc.consecutiveFailures > 0 ? (
-                        <span className="text-xs font-medium text-rose-600 dark:text-rose-400">
-                          {svc.consecutiveFailures}/3 fails
+                        <span className="font-mono-ui text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                          {svc.consecutiveFailures}/3
                         </span>
                       ) : null}
                     </div>
@@ -240,31 +263,31 @@ export function ServicesPage() {
 
                   <td
                     data-label="Interval"
-                    className="px-4 py-3.5 text-slate-600 dark:text-slate-300"
+                    className="font-mono-ui px-5 py-4 text-xs text-[var(--pd-text-muted)]"
                   >
                     {svc.intervalSeconds}s
                   </td>
 
-                  <td data-label="Last Latency" className="px-4 py-3.5">
+                  <td data-label="Latency" className="px-5 py-4 tabular-nums">
                     {formatDuration(svc.lastResponseTimeMs)}
                   </td>
 
                   <td
                     data-label="Last Checked"
-                    className="px-4 py-3.5 text-slate-600 dark:text-slate-400"
+                    className="font-mono-ui px-5 py-4 text-xs text-[var(--pd-text-muted)]"
                   >
                     {formatRelativeTime(svc.lastCheckedAt)}
                   </td>
 
-                  <td data-label="Actions" className="px-4 py-3.5 text-right">
+                  <td data-label="Actions" className="px-5 py-4 text-right">
                     <div className="inline-flex items-center gap-1.5">
                       <button
                         type="button"
                         disabled={checkingId === svc._id}
                         onClick={() => handleCheckNow(svc)}
-                        className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                        className="pd-btn-secondary px-2.5 py-1.5 text-[11px]"
                       >
-                        {checkingId === svc._id ? 'Checking...' : 'Check Now'}
+                        {checkingId === svc._id ? 'Probing...' : 'Check Now'}
                       </button>
                       <button
                         type="button"
@@ -272,14 +295,14 @@ export function ServicesPage() {
                           setEditingService(svc);
                           setFormOpen(true);
                         }}
-                        className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+                        className="pd-btn-secondary px-2.5 py-1.5 text-[11px]"
                       >
                         Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => setDeletingService(svc)}
-                        className="rounded-lg border border-rose-200 px-2.5 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/50"
+                        className="pd-btn-danger px-2.5 py-1.5 text-[11px]"
                       >
                         Delete
                       </button>
@@ -294,10 +317,7 @@ export function ServicesPage() {
 
       <ServiceFormModal
         open={formOpen}
-        onClose={() => {
-          setFormOpen(false);
-          setEditingService(null);
-        }}
+        onClose={closeFormModal}
         onSubmit={handleSaveService}
         initialService={editingService}
       />

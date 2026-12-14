@@ -127,13 +127,10 @@ export function IncidentDetailPage() {
   if (error || !incident) {
     return (
       <div className="space-y-4">
-        <Link
-          to="/incidents"
-          className="text-sm font-medium text-blue-600 hover:underline dark:text-blue-400"
-        >
+        <Link to="/incidents" className="pd-mono-label text-[var(--pd-brand)] hover:underline">
           ← Back to incidents
         </Link>
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-5 text-sm text-rose-700 dark:text-rose-300">
+        <div className="pd-card border-rose-500/40 p-5 text-sm text-rose-700 dark:text-rose-300">
           {error || 'Incident not found.'}
         </div>
       </div>
@@ -141,99 +138,102 @@ export function IncidentDetailPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <Link
-            to="/incidents"
-            className="text-xs font-semibold text-blue-600 hover:underline dark:text-blue-400"
-          >
-            ← Back to incidents
-          </Link>
-          <div className="mt-2 flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight">{incident.title}</h1>
-            <StatusBadge status={incident.status} />
-            <SeverityBadge severity={incident.severity} />
+    <div className="space-y-7">
+      <section className="pd-hero-glow pd-card px-6 py-8 sm:px-8">
+        <Link
+          to="/incidents"
+          className="pd-mono-label inline-flex items-center gap-1.5 text-[var(--pd-brand)] hover:underline"
+        >
+          <span aria-hidden="true">←</span>
+          <span>Back to incidents</span>
+        </Link>
+
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="font-serif-display text-3xl sm:text-[2.5rem]">{incident.title}</h1>
+              <StatusBadge status={incident.status} />
+              <SeverityBadge severity={incident.severity} />
+            </div>
+            <p className="font-mono-ui mt-3 text-xs text-[var(--pd-text-muted)]">
+              SERVICE:{' '}
+              {incident.service ? (
+                <Link
+                  to={`/services/${incident.service._id}`}
+                  className="text-[var(--pd-brand)] hover:underline"
+                >
+                  {incident.service.name}
+                </Link>
+              ) : (
+                'UNKNOWN'
+              )}{' '}
+              · STARTED {formatDateTime(incident.startedAt)}
+              {incident.resolvedAt
+                ? ` · RESOLVED ${formatDateTime(incident.resolvedAt)} (${formatDuration(
+                    incident.durationMs
+                  )})`
+                : ' · ONGOING'}
+            </p>
           </div>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Service:{' '}
-            {incident.service ? (
-              <Link
-                to={`/services/${incident.service._id}`}
-                className="font-medium text-blue-600 hover:underline dark:text-blue-400"
-              >
-                {incident.service.name}
-              </Link>
-            ) : (
-              'Unknown'
-            )}{' '}
-            · Started {formatDateTime(incident.startedAt)}
-            {incident.resolvedAt
-              ? ` · Resolved ${formatDateTime(incident.resolvedAt)} (${formatDuration(
-                  incident.durationMs
-                )})`
-              : ' · Ongoing'}
-          </p>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <select
-            aria-label="Incident severity"
-            value={incident.severity}
-            disabled={updatingStatus}
-            onChange={handleSeverityChange}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-          >
-            <option value="critical">Critical</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <select
+              aria-label="Incident severity"
+              value={incident.severity}
+              disabled={updatingStatus}
+              onChange={handleSeverityChange}
+              className="pd-input font-mono-ui w-auto text-xs uppercase tracking-[0.1em]"
+            >
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
 
-          <button
-            type="button"
-            disabled={updatingStatus}
-            onClick={handleStatusToggle}
-            className={`rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 ${
-              incident.status === 'open'
-                ? 'bg-emerald-600 hover:bg-emerald-700'
-                : 'bg-amber-600 hover:bg-amber-700'
-            }`}
-          >
-            {incident.status === 'open' ? 'Resolve Incident' : 'Reopen Incident'}
-          </button>
+            <button
+              type="button"
+              disabled={updatingStatus}
+              onClick={handleStatusToggle}
+              className="pd-btn-primary"
+            >
+              <span>{incident.status === 'open' ? 'Resolve Incident' : 'Reopen Incident'}</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
         </div>
-      </div>
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-base font-semibold">Incident Timeline</h2>
+        <section className="pd-card p-6">
+          <p className="pd-eyebrow">Chronological Log</p>
+          <h2 className="font-serif-display mt-1 text-2xl">Incident Timeline</h2>
 
-          <ol className="mt-4 space-y-4 border-l-2 border-slate-200 pl-4 dark:border-slate-800">
+          <ol className="mt-5 space-y-5 border-l border-[var(--pd-border-strong)] pl-5">
             {(incident.timeline || []).map((entry, idx) => (
               <li key={entry._id || idx} className="relative">
                 <span
                   aria-hidden="true"
-                  className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-blue-600 ring-4 ring-white dark:ring-slate-900"
+                  className="absolute -left-[25px] top-1.5 h-2 w-2 rounded-full bg-[var(--pd-brand)] ring-4 ring-[var(--pd-surface)]"
                 />
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                  <span className="font-semibold text-slate-700 dark:text-slate-200">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="pd-mono-label text-[11px] text-[var(--pd-text)]">
                     {TIMELINE_LABELS[entry.type] || 'Event'}
                     {entry.createdBy?.name ? ` · ${entry.createdBy.name}` : ' · System'}
                   </span>
-                  <span>{formatDateTime(entry.createdAt)}</span>
+                  <span className="font-mono-ui text-[11px] text-[var(--pd-text-muted)]">
+                    {formatDateTime(entry.createdAt)}
+                  </span>
                 </div>
-                <p className="mt-1 text-sm text-slate-800 dark:text-slate-200">{entry.message}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--pd-text)]">
+                  {entry.message}
+                </p>
               </li>
             ))}
           </ol>
 
-          <form
-            onSubmit={handleAddNote}
-            className="mt-6 border-t border-slate-200 pt-4 dark:border-slate-800"
-          >
-            <label htmlFor="timeline-note" className="block text-sm font-medium">
-              Add investigation note
+          <form onSubmit={handleAddNote} className="mt-6 border-t border-[var(--pd-border)] pt-5">
+            <label htmlFor="timeline-note" className="pd-mono-label block text-[var(--pd-text)]">
+              Add Investigation Note
             </label>
             <textarea
               id="timeline-note"
@@ -242,33 +242,37 @@ export function IncidentDetailPage() {
               value={noteText}
               onChange={(e) => setNoteText(e.target.value)}
               placeholder="Log triage findings, mitigation steps, or escalation notes..."
-              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
+              className="pd-input mt-2"
             />
-            <div className="mt-2.5 flex justify-end">
+            <div className="mt-3 flex justify-end">
               <button
                 type="submit"
                 disabled={addingNote || !noteText.trim()}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                className="pd-btn-primary"
               >
-                {addingNote ? 'Posting...' : 'Add Note'}
+                <span>{addingNote ? 'Posting...' : 'Add Note'}</span>
+                <span aria-hidden="true">→</span>
               </button>
             </div>
           </form>
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold">Postmortem Report</h2>
+        <section className="pd-card p-6">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <p className="pd-eyebrow">Engineering Review</p>
+              <h2 className="font-serif-display mt-1 text-2xl">Postmortem Report</h2>
+            </div>
             {incident.postmortem?.updatedAt ? (
-              <span className="text-xs text-slate-500 dark:text-slate-400">
+              <span className="font-mono-ui text-[11px] text-[var(--pd-text-muted)]">
                 Updated {formatDateTime(incident.postmortem.updatedAt)}
               </span>
             ) : null}
           </div>
 
-          <form onSubmit={handleSavePostmortem} className="mt-4 space-y-4">
+          <form onSubmit={handleSavePostmortem} className="mt-5 space-y-4">
             <div>
-              <label htmlFor="pm-root" className="block text-sm font-medium">
+              <label htmlFor="pm-root" className="pd-mono-label block text-[var(--pd-text)]">
                 Root Cause *
               </label>
               <textarea
@@ -278,13 +282,13 @@ export function IncidentDetailPage() {
                 value={postmortem.rootCause}
                 onChange={(e) => setPostmortem((prev) => ({ ...prev, rootCause: e.target.value }))}
                 placeholder="What underlying trigger caused the outage?"
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
+                className="pd-input mt-2"
               />
             </div>
 
             <div>
-              <label htmlFor="pm-impact" className="block text-sm font-medium">
-                Customer & System Impact
+              <label htmlFor="pm-impact" className="pd-mono-label block text-[var(--pd-text)]">
+                Customer &amp; System Impact
               </label>
               <textarea
                 id="pm-impact"
@@ -292,12 +296,12 @@ export function IncidentDetailPage() {
                 value={postmortem.impact}
                 onChange={(e) => setPostmortem((prev) => ({ ...prev, impact: e.target.value }))}
                 placeholder="Which regions, endpoints, or users were affected?"
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
+                className="pd-input mt-2"
               />
             </div>
 
             <div>
-              <label htmlFor="pm-resolution" className="block text-sm font-medium">
+              <label htmlFor="pm-resolution" className="pd-mono-label block text-[var(--pd-text)]">
                 Resolution *
               </label>
               <textarea
@@ -307,13 +311,13 @@ export function IncidentDetailPage() {
                 value={postmortem.resolution}
                 onChange={(e) => setPostmortem((prev) => ({ ...prev, resolution: e.target.value }))}
                 placeholder="How was normal service restored?"
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
+                className="pd-input mt-2"
               />
             </div>
 
             <div>
-              <label htmlFor="pm-prevention" className="block text-sm font-medium">
-                Follow-up & Prevention
+              <label htmlFor="pm-prevention" className="pd-mono-label block text-[var(--pd-text)]">
+                Follow-Up &amp; Prevention
               </label>
               <textarea
                 id="pm-prevention"
@@ -321,17 +325,14 @@ export function IncidentDetailPage() {
                 value={postmortem.prevention}
                 onChange={(e) => setPostmortem((prev) => ({ ...prev, prevention: e.target.value }))}
                 placeholder="Action items to prevent recurrence..."
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950"
+                className="pd-input mt-2"
               />
             </div>
 
-            <div className="flex justify-end">
-              <button
-                type="submit"
-                disabled={savingPostmortem}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
-              >
-                {savingPostmortem ? 'Saving...' : 'Save Postmortem'}
+            <div className="flex justify-end pt-1">
+              <button type="submit" disabled={savingPostmortem} className="pd-btn-primary">
+                <span>{savingPostmortem ? 'Saving...' : 'Save Postmortem'}</span>
+                <span aria-hidden="true">→</span>
               </button>
             </div>
           </form>
