@@ -56,7 +56,7 @@ PulseDesk/
 │   ├── PLAN.md                     # Architecture, schemas, API contract & test plan
 │   ├── TESTING.md                  # Automated & manual QA report
 │   ├── CODE0_TASKS.md              # 5 structured VS Code Code0 tasks
-│   ├── CODE0_LOG.md                # Template log for real Code0 verification runs
+│   ├── CODE0_LOG.md                # Code0 activity log with prompts, findings and verification
 │   └── screenshots/                # Application UI and Code0 verification screenshots
 ├── backend/
 │   ├── src/
@@ -66,9 +66,9 @@ PulseDesk/
 │   │   ├── middleware/             # JWT auth, Zod validation, rate limits, error handler
 │   │   ├── models/                 # User, Service, Check (TTL), Incident (partial unique)
 │   │   ├── routes/                 # Express route bindings
-│   │   ├── services/               # Core business logic with JSDoc
-│   │   ├── utils/                  # AppError, apiResponse, asyncHandler, formatters
-│   │   └── validators/             # Zod request schemas
+│   │   ├── services/               # Core business logic with JSDoc (auth, service, check, incident, dashboard, demoService)
+│   │   ├── utils/                  # AppError, apiResponse, asyncHandler, formatters, publicUrl
+│   │   └── validators/             # Zod request schemas (incl. demoValidator)
 │   ├── tests/                      # Jest + Supertest + mongodb-memory-server suites
 │   ├── app.js                      # Express app factory
 │   ├── server.js                   # Server & worker entrypoint
@@ -134,9 +134,11 @@ The Vite dev server proxies `/api/*` and `/demo/*` requests directly to `http://
 ```bash
 cp .env.example .env
 # Set JWT_SECRET in .env to a unique random value of at least 32 bytes.
+# Private/loopback targets are blocked by default (ALLOW_PRIVATE_TARGETS=false).
+# To demo /demo/flaky under Docker Compose, set ALLOW_PRIVATE_TARGETS=true in .env.
 docker compose up --build
 ```
-Compose refuses to start the backend when `JWT_SECRET` is missing. Monitor targets must resolve to public IP addresses; loopback, private, and reserved destinations are blocked.
+Compose refuses to start the backend when `JWT_SECRET` is missing. In production/Docker Compose, monitor targets must resolve to public IP addresses by default (`ALLOW_PRIVATE_TARGETS=false`); set `ALLOW_PRIVATE_TARGETS=true` in `.env` only when running a local Docker demo of `/demo/flaky`.
 - **Frontend UI:** `http://localhost:8080`
 - **Backend API:** `http://localhost:5000/api/health`
 
@@ -206,9 +208,10 @@ npm run build
 ```
 
 ### Observed Results
-- **Backend Jest Suites (`tests/*.test.js`):** **8 passed / 8 total**, **34 passed / 34 total tests** against in-memory MongoDB `7.0.24` (`59.49s`).
-- **Linters & Build:** `eslint .` (0 errors, 0 warnings) and `prettier --check .` passed on both backend and frontend; `vite build` bundled 540 modules in `15.38s`.
-- **Live End-to-End Proxy Run:** Verified registration, service creation, 3 consecutive `/demo/flaky` failures -> `auto_opened`, timeline note, recovery check -> `auto_resolved`, postmortem persistence, and dashboard stats via Vite proxy (`:5173`) -> Express (`:5000`) -> MongoDB (`7.0.24`).
+- **Backend Jest Suites (`tests/*.test.js`):** **8 passed / 8 total**, **40 passed / 40 total tests** against in-memory MongoDB `7.0.24` (`40.68s`).
+- **Linters & Build:** `eslint .` (0 errors, 0 warnings) and `prettier --check .` passed on both backend and frontend; `vite build` bundled 540 modules in `9.16s`.
+- **Live `/demo/flaky` Flow (`ALLOW_PRIVATE_TARGETS` default `true` in development):** Verified against running `npm run dev:memory` (`:5000`): register (`201`) -> add `http://localhost:5000/demo/flaky` (`201`) -> set mode `down` (`200`) -> 3 `Check Now` probes (`degraded` 1/3 -> `degraded` 2/3 -> `down` 3/3, `auto_opened`) -> set mode `up` (`200`) -> recovery `Check Now` (`up`, `auto_resolved`, `durationMs: 111`).
+- **Docker Compose:** Not executed because Docker Desktop daemon was not running (`//./pipe/dockerDesktopLinuxEngine` unavailable).
 
 See [`docs/TESTING.md`](./docs/TESTING.md) for the complete test breakdown and manual UI QA checklist.
 
@@ -240,4 +243,4 @@ I independently verified the outputs by reading the referenced service/model/mid
 - **External Notifications:** Incidents are surfaced in the dashboard and APIs, but outbound alert channels (Slack webhooks, PagerDuty, email/SMTP) are not yet wired.
 - **GET-Only Probes & Single Region:** Probes currently issue HTTP `GET` requests from one origin without custom request headers/bodies, SSL certificate expiry alerts, or multi-region consensus checks.
 - **Demo Endpoints:** `/demo/*` and `/api/demo/*` endpoints are public and intended solely for demonstration in local/dev environments.
-- **Verification Environment:** Docker Compose runtime (`docker compose up --build`) was not executed here because Docker Desktop is not running in this environment; all backend unit/integration tests (`8 suites, 34 tests`), linters, formatting checks, and the frontend production build passed locally. See [`docs/TESTING.md`](./docs/TESTING.md).
+- **Verification Environment:** Docker Compose runtime (`docker compose up --build`) could not be executed because Docker Desktop is not running in this environment (`//./pipe/dockerDesktopLinuxEngine` unavailable); all backend unit/integration tests (`8 suites, 40 tests`), linters, formatting checks, frontend production build, and the live `/demo/flaky` flow passed locally. See [`docs/TESTING.md`](./docs/TESTING.md).
