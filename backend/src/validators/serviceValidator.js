@@ -6,7 +6,7 @@ const httpUrlSchema = z
   .string({ required_error: 'URL is required' })
   .trim()
   .refine(
-    isValidMonitorUrl,
+    (value) => isValidMonitorUrl(value),
     'URL must be a public http:// or https:// endpoint without credentials'
   );
 

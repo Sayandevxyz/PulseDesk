@@ -29,6 +29,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Set a strong JWT_SECRET in the environment or root .env file}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      ALLOW_PRIVATE_TARGETS: ${ALLOW_PRIVATE_TARGETS:-false}
       FAILURE_THRESHOLD: ${FAILURE_THRESHOLD:-3}
       CHECK_TTL_SECONDS: ${CHECK_TTL_SECONDS:-2592000}
       WORKER_CRON: ${WORKER_CRON:-*/10 * * * * *}

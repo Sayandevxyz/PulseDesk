@@ -11,6 +11,26 @@ const failureThreshold =
     ? configuredFailureThreshold
     : 3;
 
+function parseStrictBoolean(value, defaultValue, name) {
+  if (value === undefined || value === '') {
+    return defaultValue;
+  }
+  if (value === 'true') {
+    return true;
+  }
+  if (value === 'false') {
+    return false;
+  }
+  throw new Error(`${name} must be strictly "true" or "false" (received "${value}")`);
+}
+
+const defaultAllowPrivateTargets = nodeEnv === 'development' || nodeEnv === 'test';
+const allowPrivateTargets = parseStrictBoolean(
+  process.env.ALLOW_PRIVATE_TARGETS,
+  defaultAllowPrivateTargets,
+  'ALLOW_PRIVATE_TARGETS'
+);
+
 const env = {
   nodeEnv,
   port: Number(process.env.PORT || 5000),
@@ -22,6 +42,7 @@ const env = {
       : 'pulsedesk-dev-jwt-secret-change-in-production'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  allowPrivateTargets,
   failureThreshold,
   checkTtlSeconds: Number(process.env.CHECK_TTL_SECONDS || 2592000),
   workerCron: process.env.WORKER_CRON || '*/10 * * * * *',

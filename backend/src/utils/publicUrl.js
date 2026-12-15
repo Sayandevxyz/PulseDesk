@@ -1,6 +1,7 @@
 const dns = require('node:dns/promises');
 const net = require('node:net');
 const ipaddr = require('ipaddr.js');
+const env = require('../config/env');
 
 function isPublicAddress(address) {
   try {
@@ -10,14 +11,19 @@ function isPublicAddress(address) {
   }
 }
 
-function assertPublicHostname(hostname) {
+function assertPublicHostname(hostname, options = {}) {
+  const allowPrivateTargets = options.allowPrivateTargets ?? env.allowPrivateTargets;
+  if (allowPrivateTargets) {
+    return;
+  }
+
   const normalizedHostname = hostname.replace(/^\[|\]$/g, '');
   if (net.isIP(normalizedHostname) && !isPublicAddress(normalizedHostname)) {
     throw new Error('Monitor URL must not target a private or reserved IP address.');
   }
 }
 
-function parseMonitorUrl(value) {
+function parseMonitorUrl(value, options = {}) {
   const url = new URL(value);
   if (!['http:', 'https:'].includes(url.protocol) || !url.hostname) {
     throw new Error('Monitor URL must use HTTP or HTTPS.');
@@ -26,26 +32,31 @@ function parseMonitorUrl(value) {
     throw new Error('Monitor URL must not include credentials.');
   }
 
-  assertPublicHostname(url.hostname);
+  assertPublicHostname(url.hostname, options);
   return url;
 }
 
-function isValidMonitorUrl(value) {
+function isValidMonitorUrl(value, options = {}) {
   try {
-    parseMonitorUrl(value);
+    parseMonitorUrl(value, options);
     return true;
   } catch {
     return false;
   }
 }
 
-function createPublicLookup(resolve = dns.lookup) {
-  return (hostname, options, callback) => {
-    const lookupOptions = typeof options === 'number' ? { family: options } : options || {};
+function createPublicLookup(resolve = dns.lookup, options = {}) {
+  return (hostname, lookupArg, callback) => {
+    const lookupOptions = typeof lookupArg === 'number' ? { family: lookupArg } : lookupArg || {};
+    const allowPrivateTargets = options.allowPrivateTargets ?? env.allowPrivateTargets;
 
     resolve(hostname, { all: true, verbatim: true })
       .then((addresses) => {
-        if (!addresses.length || addresses.some(({ address }) => !isPublicAddress(address))) {
+        if (!addresses.length) {
+          throw new Error('Monitor URL failed DNS resolution.');
+        }
+
+        if (!allowPrivateTargets && addresses.some(({ address }) => !isPublicAddress(address))) {
           throw new Error('Monitor URL resolved to a private or reserved IP address.');
         }
 
