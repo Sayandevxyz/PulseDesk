@@ -146,7 +146,7 @@ Compose refuses to start the backend when `JWT_SECRET` is missing. In production
 
 ## Screenshots & Demo
 
-**Demo video:** [PASTE LINK HERE]
+**Demo video:** [https://youtu.be/Db1M-FVkjic]
 
 ### Operations Dashboard
 ![PulseDesk Operations Dashboard](./docs/screenshots/dashboard.png)
