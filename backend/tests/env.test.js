@@ -65,4 +65,52 @@ describe('environment configuration', () => {
       }
     }
   });
+
+  it('defaults ALLOW_PRIVATE_TARGETS by NODE_ENV and parses strictly', () => {
+    const previousNodeEnv = process.env.NODE_ENV;
+    const previousJwtSecret = process.env.JWT_SECRET;
+    const previousAllowPrivate = process.env.ALLOW_PRIVATE_TARGETS;
+
+    try {
+      delete process.env.ALLOW_PRIVATE_TARGETS;
+      process.env.NODE_ENV = 'development';
+      jest.isolateModules(() => {
+        expect(require('../src/config/env').allowPrivateTargets).toBe(true);
+      });
+
+      process.env.NODE_ENV = 'test';
+      jest.isolateModules(() => {
+        expect(require('../src/config/env').allowPrivateTargets).toBe(true);
+      });
+
+      process.env.NODE_ENV = 'production';
+      process.env.JWT_SECRET = 'a'.repeat(32);
+      jest.isolateModules(() => {
+        expect(require('../src/config/env').allowPrivateTargets).toBe(false);
+      });
+
+      process.env.ALLOW_PRIVATE_TARGETS = 'true';
+      jest.isolateModules(() => {
+        expect(require('../src/config/env').allowPrivateTargets).toBe(true);
+      });
+
+      process.env.NODE_ENV = 'development';
+      process.env.ALLOW_PRIVATE_TARGETS = 'false';
+      jest.isolateModules(() => {
+        expect(require('../src/config/env').allowPrivateTargets).toBe(false);
+      });
+
+      process.env.ALLOW_PRIVATE_TARGETS = 'yes';
+      expect(() => {
+        jest.isolateModules(() => require('../src/config/env'));
+      }).toThrow('ALLOW_PRIVATE_TARGETS must be strictly "true" or "false"');
+    } finally {
+      if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = previousNodeEnv;
+      if (previousJwtSecret === undefined) delete process.env.JWT_SECRET;
+      else process.env.JWT_SECRET = previousJwtSecret;
+      if (previousAllowPrivate === undefined) delete process.env.ALLOW_PRIVATE_TARGETS;
+      else process.env.ALLOW_PRIVATE_TARGETS = previousAllowPrivate;
+    }
+  });
 });

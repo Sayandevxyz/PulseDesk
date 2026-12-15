@@ -1,11 +1,17 @@
 const request = require('supertest');
 const axios = require('axios');
+const env = require('../src/config/env');
 const createApp = require('../app');
 const { registerTestUser, createTestService } = require('./helpers/testHelpers');
 
 const app = createApp();
 
 describe('Services CRUD, Validation & Check History', () => {
+  const originalAllowPrivate = env.allowPrivateTargets;
+
+  afterEach(() => {
+    env.allowPrivateTargets = originalAllowPrivate;
+  });
   it('supports full CRUD scoped to the owning user', async () => {
     const { token: ownerToken } = await registerTestUser(app);
     const { token: otherToken } = await registerTestUser(app);
@@ -74,6 +80,7 @@ describe('Services CRUD, Validation & Check History', () => {
     expect(badUrl.status).toBe(400);
     expect(badUrl.body.success).toBe(false);
 
+    env.allowPrivateTargets = false;
     const privateUrl = await request(app)
       .post('/api/services')
       .set('Authorization', `Bearer ${token}`)
@@ -83,6 +90,27 @@ describe('Services CRUD, Validation & Check History', () => {
         intervalSeconds: 30,
       });
     expect(privateUrl.status).toBe(400);
+
+    env.allowPrivateTargets = true;
+    const localDemo = await request(app)
+      .post('/api/services')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        name: 'Local Demo Service',
+        url: 'http://localhost:5000/demo/flaky',
+        intervalSeconds: 30,
+      });
+    expect(localDemo.status).toBe(201);
+
+    const loopbackDemo = await request(app)
+      .post('/api/services')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        name: 'Loopback Demo Service',
+        url: 'http://127.0.0.1:5000/demo/flaky',
+        intervalSeconds: 30,
+      });
+    expect(loopbackDemo.status).toBe(201);
 
     const badInterval = await request(app)
       .post('/api/services')
