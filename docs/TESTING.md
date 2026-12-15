@@ -3,33 +3,35 @@
 ## 1. Automated Verification Summary
 
 ### Backend Test Suite (`Jest` + `Supertest` + `mongodb-memory-server`)
-Executed via `cd backend && npm run test:coverage`:
+Executed via `cd backend && npm test` (`jest --runInBand --forceExit`):
 
-- **Suites:** 5 passed, 5 total
-- **Tests:** 15 passed, 15 total
-- **Coverage:** 84.73% Statements · 85.03% Lines · 81.92% Functions · 56.91% Branches
-- **Execution Time:** 30.66s (in-band against MongoDB 7.0.24 in-memory instance)
+- **Suites:** 8 passed, 8 total
+- **Tests:** 34 passed, 34 total
+- **Execution Time:** 59.49s (in-band against MongoDB 7.0.24 in-memory instance)
 
 | Suite | Scope Covered | Result |
 | --- | --- | --- |
-| `tests/auth.test.js` | User registration, password exclusion, duplicate email (`409`), validation (`400`), login (`200`/`401`), Bearer route protection (`401`) | Passed (5/5) |
-| `tests/services.test.js` | Owner-scoped service CRUD, cascade delete, Zod URL/interval/ObjectId validation (`400`), manual `Check Now`, paginated check history | Passed (3/3) |
-| `tests/incidents.test.js` | 3-consecutive-failure threshold, no duplicate open incident, `Promise.all` race-condition concurrency guard, auto-resolve + `durationMs`, subsequent outage cycle, notes, manual status toggle, postmortem | Passed (3/3) |
-| `tests/dashboard.test.js` | Dashboard KPIs (uptime %, avg latency, open/resolved counts, MTTR), time trend buckets, `/demo/flaky` mode toggling | Passed (2/2) |
-| `tests/worker.test.js` | `node-cron` worker `runDueChecks()` scheduling (active due vs paused vs recently checked) and 3-failure auto-open via worker | Passed (2/2) |
+| `tests/auth.test.js` | User registration, password exclusion, duplicate email (`409`), validation (`400`), login (`200`/`401`), Bearer route protection (`401`) | Passed |
+| `tests/services.test.js` | Owner-scoped service CRUD, cascade delete, public-URL validation (`400`), manual `Check Now`, paginated check history | Passed |
+| `tests/incidents.test.js` | 3-consecutive-failure threshold, no duplicate open incident, `Promise.all` race-condition concurrency guard, auto-resolve + `durationMs`, subsequent outage cycle, reopen conflict (`409`), `ECONNABORTED` critical timeout incident, notes, manual status toggle, postmortem | Passed |
+| `tests/dashboard.test.js` | Dashboard KPIs (uptime %, avg latency, open/resolved counts, MTTR), time trend buckets, `/demo/flaky` mode toggling | Passed |
+| `tests/worker.test.js` | `node-cron` worker `runDueChecks()` scheduling (active due vs paused vs recently checked) and 3-failure auto-open via worker | Passed |
+| `tests/demo.test.js` | Demo service state, `/demo` and `/api/demo` aliases, `flaky` 2/3 failure policy, shared Zod validation envelope | Passed |
+| `tests/env.test.js` | `FAILURE_THRESHOLD` integer validation fallback and production 32-byte `JWT_SECRET` enforcement | Passed |
+| `tests/publicUrl.test.js` | SSRF public-IP validation, private/loopback IP rejection, DNS lookup blocking, and redirect/proxy bypass prevention | Passed |
 
 ### Linting, Formatting & Production Build
 - `cd backend && npm run lint` (`eslint .`) -> **Passed (0 errors, 0 warnings)**
 - `cd backend && npm run format:check` (`prettier --check .`) -> **Passed**
 - `cd frontend && npm run lint` (`eslint .`) -> **Passed (0 errors, 0 warnings)**
 - `cd frontend && npm run format:check` (`prettier --check .`) -> **Passed**
-- `cd frontend && npm run build` (`vite build`) -> **Passed (540 modules bundled in 8.76s)**
+- `cd frontend && npm run build` (`vite build`) -> **Passed (540 modules bundled in 15.38s)**
 
 ---
 
-## 2. Live End-to-End Integration Walkthrough (Backend + Vite Proxy + MongoDB)
+## 2. Live End-to-End Integration Walkthrough (Earlier Dev Run + UI Screenshots)
 
-Executed against live `backend/server.js` (`:5000`), `frontend` Vite dev server (`:5173`), and MongoDB `7.0.24`:
+Executed earlier against live `backend/server.js` (`:5000`), `frontend` Vite dev server (`:5173`), and MongoDB `7.0.24` (UI screenshots captured in `docs/screenshots/dashboard.png`, `services.png`, `incident-detail.png`, and `dark-mode.png`):
 
 | Step | Workflow | Expected Outcome | Observed Result | Status |
 | --- | --- | --- | --- | --- |
@@ -45,17 +47,7 @@ Executed against live `backend/server.js` (`:5000`), `frontend` Vite dev server 
 
 ---
 
-## 3. Manual Browser UI QA Checklist
+## 3. Manual Verification & Docker Notes
 
-> **Note:** Interactive Chrome DevTools inspection was skipped during automation because Chrome remote debugging (`DevToolsActivePort`) was not active in the local environment. Complete the visual UI checklist below in your browser while capturing screenshots for `docs/screenshots/`.
-
-- [ ] Visit `/register`, test invalid input validation (error appears only after blur/submit), and register an account.
-- [ ] Visit `/login`, verify Show/Hide password toggle and sign-in redirect to `/`.
-- [ ] Toggle Dark Mode in the top header and verify charts, tables, dialogs, and scrollbars render cleanly without contrast issues.
-- [ ] On `/services`, click **+ Add Service**, click **Use /demo/flaky**, and submit the modal dialog (`Esc` and backdrop click also dismiss cleanly).
-- [ ] Trigger **Check Now** 3 times on `Demo Flaky API` and confirm toast messages, `1/3 -> 2/3 -> 3/3` failure badges, and automatic incident creation.
-- [ ] Open `/incidents` and click into the open incident; add a timeline note and verify chronological rendering.
-- [ ] Switch Demo Target mode to **Healthy (200)**, run **Check Now**, and verify the incident auto-resolves with downtime duration and updates MTTR on `/`.
-- [ ] Save a Postmortem (`Root Cause`, `Impact`, `Resolution`, `Prevention`) and verify persistence after page reload.
-- [ ] Open `/services/:id` and confirm the Recharts response-time chart and paginated check history table render cleanly on desktop and mobile widths.
-- [ ] Verify browser DevTools Console has zero errors across all pages.
+- **Docker Compose:** Not executed during final verification because Docker Desktop daemon is not running in the local environment; `docker compose config` validation requires `JWT_SECRET` (fail-closed behavior verified in `docs/CODE0_LOG.md` Entry 5).
+- **UI & Dark Mode:** Verified visually via captured screenshots (`dashboard.png`, `services.png`, `incident-detail.png`, `dark-mode.png`). Automated Chrome DevTools console check was not executed because Chrome remote debugging (`DevToolsActivePort`) was inactive.

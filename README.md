@@ -57,7 +57,7 @@ PulseDesk/
 │   ├── TESTING.md                  # Automated & manual QA report
 │   ├── CODE0_TASKS.md              # 5 structured VS Code Code0 tasks
 │   ├── CODE0_LOG.md                # Template log for real Code0 verification runs
-│   └── screenshots/                # Placeholders for UI screenshots & demo media
+│   └── screenshots/                # Application UI and Code0 verification screenshots
 ├── backend/
 │   ├── src/
 │   │   ├── config/                 # Env validation & MongoDB connection/indexes
@@ -144,15 +144,19 @@ Compose refuses to start the backend when `JWT_SECRET` is missing. Monitor targe
 
 ## Screenshots & Demo
 
-> Placeholders in [`docs/screenshots/`](./docs/screenshots/README.md). Capture and commit real screenshots after running the app locally:
+**Demo video:** [PASTE LINK HERE]
 
-| View | Expected Asset |
-| --- | --- |
-| Operations Dashboard | `docs/screenshots/dashboard.png` |
-| Monitored Services & `/demo/flaky` Controls | `docs/screenshots/services.png` |
-| Incident Timeline & Postmortem | `docs/screenshots/incident-detail.png` |
-| Dark Mode Preview | `docs/screenshots/dark-mode.png` |
-| End-to-End Demo Recording | `docs/screenshots/demo.gif` (or video link) |
+### Operations Dashboard
+![PulseDesk Operations Dashboard](./docs/screenshots/dashboard.png)
+
+### Monitored Services & `/demo/flaky` Controls
+![PulseDesk Services Inventory](./docs/screenshots/services.png)
+
+### Incident Timeline & Postmortem
+![PulseDesk Incident Detail](./docs/screenshots/incident-detail.png)
+
+### Dark Mode Preview
+![PulseDesk Dark Mode](./docs/screenshots/dark-mode.png)
 
 ---
 
@@ -202,10 +206,9 @@ npm run build
 ```
 
 ### Observed Results
-- **Backend Jest Suites (`tests/*.test.js`):** **5 passed / 5 total**, **15 passed / 15 total tests** against in-memory MongoDB `7.0.24` (`30.66s`).
-- **Code Coverage:** **84.73% Statements**, **85.03% Lines**, **81.92% Functions**, **56.91% Branches**.
-- **Linters & Build:** `eslint .` (0 errors, 0 warnings) and `prettier --check .` passed on both backend and frontend; `vite build` bundled 540 modules in `8.76s`.
-- **Live End-to-End Proxy Run:** Verified registration, service creation, 3 consecutive `/demo/flaky` failures -> `auto_opened`, timeline note, recovery check -> `auto_resolved`, postmortem persistence, and dashboard stats via live Vite proxy (`:5173`) -> Express (`:5000`) -> MongoDB (`7.0.24`).
+- **Backend Jest Suites (`tests/*.test.js`):** **8 passed / 8 total**, **34 passed / 34 total tests** against in-memory MongoDB `7.0.24` (`59.49s`).
+- **Linters & Build:** `eslint .` (0 errors, 0 warnings) and `prettier --check .` passed on both backend and frontend; `vite build` bundled 540 modules in `15.38s`.
+- **Live End-to-End Proxy Run:** Verified registration, service creation, 3 consecutive `/demo/flaky` failures -> `auto_opened`, timeline note, recovery check -> `auto_resolved`, postmortem persistence, and dashboard stats via Vite proxy (`:5173`) -> Express (`:5000`) -> MongoDB (`7.0.24`).
 
 See [`docs/TESTING.md`](./docs/TESTING.md) for the complete test breakdown and manual UI QA checklist.
 
@@ -217,7 +220,7 @@ I used Code0 for five tasks: explaining the incident auto-open service, generati
 
 Tasks: incident auto-open service; Jest tests for incident logic; duplicate-incident race condition; controller versus service layer audit; security review of auth middleware.
 
-I independently verified the outputs: [MISSING: ask Sayan]. See the [Code0 activity log](./docs/CODE0_LOG.md).
+I independently verified the outputs by reading the referenced service/model/middleware files, running focused and full Jest test suites (`8 suites, 34 tests passing`) and `eslint`, adding positive-integer `FAILURE_THRESHOLD` validation, implementing regression tests for `updateIncidentStatus` (`409` conflict) and `ECONNABORTED` timeouts, extracting `demoService` / `demoValidator`, enforcing 32-byte `JWT_SECRET` in production without a Docker fallback, and adding SSRF public-IP DNS/redirect protection. See the [Code0 activity log](./docs/CODE0_LOG.md) and verification screenshots (`docs/screenshots/code0-task1.png`–`code0-task5.png`).
 
 ---
 
@@ -236,4 +239,5 @@ I independently verified the outputs: [MISSING: ask Sayan]. See the [Code0 activ
 - **Single-Node Scheduler:** The `node-cron` worker runs inside the Node process; scaling horizontally across multiple backend replicas without distributed locking (e.g., Redis/BullMQ or MongoDB lease locks) would cause each replica to poll due services independently.
 - **External Notifications:** Incidents are surfaced in the dashboard and APIs, but outbound alert channels (Slack webhooks, PagerDuty, email/SMTP) are not yet wired.
 - **GET-Only Probes & Single Region:** Probes currently issue HTTP `GET` requests from one origin without custom request headers/bodies, SSL certificate expiry alerts, or multi-region consensus checks.
-- **Runtime Checks Not Yet Executed in This Environment:** `docker compose up` and live Chrome DevTools visual inspection were not run during initial setup because Docker Desktop and Chrome remote debugging were inactive; use the checklist in [`docs/TESTING.md`](./docs/TESTING.md) when running locally.
+- **Demo Endpoints:** `/demo/*` and `/api/demo/*` endpoints are public and intended solely for demonstration in local/dev environments.
+- **Verification Environment:** Docker Compose runtime (`docker compose up --build`) was not executed here because Docker Desktop is not running in this environment; all backend unit/integration tests (`8 suites, 34 tests`), linters, formatting checks, and the frontend production build passed locally. See [`docs/TESTING.md`](./docs/TESTING.md).

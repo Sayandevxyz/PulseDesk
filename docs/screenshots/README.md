@@ -1,10 +1,7 @@
-# PulseDesk Screenshots & Demo Media
+# PulseDesk Screenshots
 
-Place your captured application screenshots and demo recording in this directory and verify the links in the root `README.md`:
-
-- `dashboard.png` — Operations Dashboard (KPI cards, uptime chart, open incidents)
-- `services.png` — Monitored Services list with `/demo/flaky` controls
+- `dashboard.png` — Operations Dashboard (KPI cards, uptime trend chart, open incidents, service health summary)
+- `services.png` — Monitored Services inventory and `/demo/flaky` mode controls
 - `incident-detail.png` — Incident timeline, investigation notes, and postmortem editor
 - `dark-mode.png` — Dark mode theme preview
-- `code0-session.png` — Screenshot(s) from your VS Code Code0 (`frigga.code0`) verification tasks
-- `demo.gif` or `demo.mp4` — Short walkthrough showing 3 consecutive `/demo/flaky` failures -> auto-open -> recovery -> auto-resolve -> postmortem
+- `code0-task1.png` through `code0-task5.png` — VS Code Code0 (`frigga.code0`) verification screenshots
