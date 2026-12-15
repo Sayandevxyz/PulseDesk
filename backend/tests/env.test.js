@@ -1,3 +1,7 @@
+jest.mock('dotenv', () => ({
+  config: jest.fn(),
+}));
+
 describe('environment configuration', () => {
   it('falls back to 3 when FAILURE_THRESHOLD is not a positive integer', () => {
     const previousFailureThreshold = process.env.FAILURE_THRESHOLD;
