@@ -101,7 +101,7 @@ PulseDesk/
 ```bash
 git clone https://github.com/Sayandevxyz/PulseDesk.git
 cd PulseDesk
-cp .env.example backend/.env
+cp backend/.env.example backend/.env
 ```
 Update `backend/.env` if needed (especially `MONGO_URI` and `JWT_SECRET`).
 
