@@ -146,7 +146,7 @@ Compose refuses to start the backend when `JWT_SECRET` is missing. In production
 
 ## Screenshots & Demo
 
-**Demo video:** [PASTE LINK HERE]
+**Demo video:** [Watch the PulseDesk demo on YouTube](https://youtu.be/Db1M-FVkjic)
 
 ### Operations Dashboard
 ![PulseDesk Operations Dashboard](./docs/screenshots/dashboard.png)
@@ -208,7 +208,7 @@ npm run build
 ```
 
 ### Observed Results
-- **Backend Jest Suites (`tests/*.test.js`):** **8 passed / 8 total**, **40 passed / 40 total tests** against in-memory MongoDB `7.0.24` (`40.68s`).
+- **Backend Jest Suites (`tests/*.test.js`):** **8 passed / 8 total**, **40 passed / 40 total tests** against in-memory MongoDB `7.0.24` (`37.61s`).
 - **Linters & Build:** `eslint .` (0 errors, 0 warnings) and `prettier --check .` passed on both backend and frontend; `vite build` bundled 540 modules in `9.16s`.
 - **Live `/demo/flaky` Flow (`ALLOW_PRIVATE_TARGETS` default `true` in development):** Verified against running `npm run dev:memory` (`:5000`): register (`201`) -> add `http://localhost:5000/demo/flaky` (`201`) -> set mode `down` (`200`) -> 3 `Check Now` probes (`degraded` 1/3 -> `degraded` 2/3 -> `down` 3/3, `auto_opened`) -> set mode `up` (`200`) -> recovery `Check Now` (`up`, `auto_resolved`, `durationMs: 111`).
 - **Docker Compose:** Not executed because Docker Desktop daemon was not running (`//./pipe/dockerDesktopLinuxEngine` unavailable).
@@ -223,7 +223,7 @@ I used Code0 for five tasks: explaining the incident auto-open service, generati
 
 Tasks: incident auto-open service; Jest tests for incident logic; duplicate-incident race condition; controller versus service layer audit; security review of auth middleware.
 
-I independently verified the outputs by reading the referenced service/model/middleware files, running focused and full Jest test suites (`8 suites, 34 tests passing`) and `eslint`, adding positive-integer `FAILURE_THRESHOLD` validation, implementing regression tests for `updateIncidentStatus` (`409` conflict) and `ECONNABORTED` timeouts, extracting `demoService` / `demoValidator`, enforcing 32-byte `JWT_SECRET` in production without a Docker fallback, and adding SSRF public-IP DNS/redirect protection. See the [Code0 activity log](./docs/CODE0_LOG.md) and verification screenshots (`docs/screenshots/code0-task1.png`–`code0-task5.png`).
+I independently verified the outputs by reading the referenced service/model/middleware files, running focused and full Jest test suites (`8 suites, 40 tests passing`) and `eslint`, adding positive-integer `FAILURE_THRESHOLD` validation, implementing regression tests for `updateIncidentStatus` (`409` conflict) and `ECONNABORTED` timeouts, extracting `demoService` / `demoValidator`, enforcing 32-byte `JWT_SECRET` in production without a Docker fallback, and adding SSRF public-IP DNS/redirect protection. See the [Code0 activity log](./docs/CODE0_LOG.md) and verification screenshots (`docs/screenshots/code0-task1.png`–`code0-task5.png`).
 
 ---
 

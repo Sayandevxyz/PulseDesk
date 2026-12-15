@@ -7,7 +7,7 @@ Executed via `cd backend && npm test` (`jest --runInBand --forceExit`):
 
 - **Suites:** 8 passed, 8 total
 - **Tests:** 40 passed, 40 total
-- **Execution Time:** 40.68s (in-band against MongoDB 7.0.24 in-memory instance)
+- **Execution Time:** 37.61s (in-band against MongoDB 7.0.24 in-memory instance)
 
 | Suite | Scope Covered | Result |
 | --- | --- | --- |
