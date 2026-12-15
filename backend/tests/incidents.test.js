@@ -111,6 +111,69 @@ describe('Incident Lifecycle, 3-Failure Rule & Race-Condition Guard', () => {
     expect(resolvedEvents).toHaveLength(1);
   });
 
+  it('rejects reopening a resolved incident when another incident for the service is open', async () => {
+    const { token } = await registerTestUser(app);
+    const { service } = await createTestService(app, token, {
+      name: 'Reopen Conflict API',
+    });
+
+    jest.spyOn(axios, 'get').mockResolvedValue({ status: 500 });
+    await executeServiceCheck(service._id);
+    await executeServiceCheck(service._id);
+    const firstTrigger = await executeServiceCheck(service._id);
+    const resolvedIncidentId = firstTrigger.incident._id;
+
+    const resolveRes = await request(app)
+      .patch(`/api/incidents/${resolvedIncidentId}/status`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ status: 'resolved' });
+    expect(resolveRes.status).toBe(200);
+
+    await executeServiceCheck(service._id);
+    await executeServiceCheck(service._id);
+    const secondTrigger = await executeServiceCheck(service._id);
+    expect(secondTrigger.incident.status).toBe('open');
+
+    const reopenRes = await request(app)
+      .patch(`/api/incidents/${resolvedIncidentId}/status`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ status: 'open' });
+
+    expect(reopenRes.status).toBe(409);
+    expect(await Incident.countDocuments({ service: service._id, status: 'open' })).toBe(1);
+  });
+
+  it('counts Axios timeouts as failed checks and opens a critical incident after 3', async () => {
+    const { token } = await registerTestUser(app);
+    const { service } = await createTestService(app, token, {
+      name: 'Timeout Target API',
+    });
+
+    const timeoutError = new Error('timeout of 3000ms exceeded');
+    timeoutError.code = 'ECONNABORTED';
+    jest.spyOn(axios, 'get').mockRejectedValue(timeoutError);
+
+    const check1 = await request(app)
+      .post(`/api/services/${service._id}/check`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(check1.body.data.service.consecutiveFailures).toBe(1);
+    expect(check1.body.data.service.lastError).toContain('ECONNABORTED');
+
+    const check2 = await request(app)
+      .post(`/api/services/${service._id}/check`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(check2.body.data.service.consecutiveFailures).toBe(2);
+    expect(check2.body.data.incidentAction).toBeNull();
+
+    const check3 = await request(app)
+      .post(`/api/services/${service._id}/check`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(check3.body.data.service.consecutiveFailures).toBe(3);
+    expect(check3.body.data.incidentAction).toBe('auto_opened');
+    expect(check3.body.data.incident.status).toBe('open');
+    expect(check3.body.data.incident.severity).toBe('critical');
+  });
+
   it('supports timeline notes, manual status updates, and postmortem saving', async () => {
     const { token } = await registerTestUser(app);
     const { service } = await createTestService(app, token, { name: 'Billing Worker' });

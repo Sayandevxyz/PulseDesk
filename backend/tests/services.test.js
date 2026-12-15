@@ -74,6 +74,16 @@ describe('Services CRUD, Validation & Check History', () => {
     expect(badUrl.status).toBe(400);
     expect(badUrl.body.success).toBe(false);
 
+    const privateUrl = await request(app)
+      .post('/api/services')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        name: 'Private URL Service',
+        url: 'http://127.0.0.1/health',
+        intervalSeconds: 30,
+      });
+    expect(privateUrl.status).toBe(400);
+
     const badInterval = await request(app)
       .post('/api/services')
       .set('Authorization', `Bearer ${token}`)

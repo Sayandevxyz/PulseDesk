@@ -1,8 +1,11 @@
 const axios = require('axios');
+const http = require('node:http');
+const https = require('node:https');
 const Service = require('../models/Service');
 const Check = require('../models/Check');
 const env = require('../config/env');
 const AppError = require('../utils/AppError');
+const { assertPublicHostname, createPublicLookup, parseMonitorUrl } = require('../utils/publicUrl');
 const { ensureOpenIncident, resolveOpenIncident } = require('./incidentService');
 
 /**
@@ -16,9 +19,21 @@ async function probeEndpoint(service) {
   const checkedAt = new Date();
 
   try {
+    parseMonitorUrl(service.url);
+    const publicLookup = createPublicLookup();
+
     // validateStatus: () => true ensures HTTP 4xx/5xx responses are inspected instead of throwing
     const response = await axios.get(service.url, {
       timeout: service.timeoutMs,
+      httpAgent: new http.Agent({ lookup: publicLookup }),
+      httpsAgent: new https.Agent({ lookup: publicLookup }),
+      proxy: false,
+      beforeRedirect(options) {
+        if (!['http:', 'https:'].includes(options.protocol)) {
+          throw new Error('Monitor redirects must use HTTP or HTTPS.');
+        }
+        assertPublicHostname(options.hostname);
+      },
       validateStatus: () => true,
       headers: {
         'User-Agent': 'PulseDesk-Monitor/1.0',

@@ -1,17 +1,14 @@
 const { z } = require('zod');
 const { isValidObjectId } = require('../utils/formatters');
+const { isValidMonitorUrl } = require('../utils/publicUrl');
 
 const httpUrlSchema = z
   .string({ required_error: 'URL is required' })
   .trim()
-  .refine((value) => {
-    try {
-      const parsed = new URL(value);
-      return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-    } catch {
-      return false;
-    }
-  }, 'URL must be a valid http:// or https:// endpoint');
+  .refine(
+    isValidMonitorUrl,
+    'URL must be a public http:// or https:// endpoint without credentials'
+  );
 
 const objectIdSchema = z
   .string()

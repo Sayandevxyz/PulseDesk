@@ -132,8 +132,11 @@ The Vite dev server proxies `/api/*` and `/demo/*` requests directly to `http://
 
 ### Option B — Docker Compose (MongoDB + Backend + Frontend)
 ```bash
+cp .env.example .env
+# Set JWT_SECRET in .env to a unique random value of at least 32 bytes.
 docker compose up --build
 ```
+Compose refuses to start the backend when `JWT_SECRET` is missing. Monitor targets must resolve to public IP addresses; loopback, private, and reserved destinations are blocked.
 - **Frontend UI:** `http://localhost:8080`
 - **Backend API:** `http://localhost:5000/api/health`
 
@@ -210,15 +213,11 @@ See [`docs/TESTING.md`](./docs/TESTING.md) for the complete test breakdown and m
 
 ## AI Development Experience (`frigga.code0`)
 
-To maintain authentic engineering transparency, the repository includes a structured Code0 task guide ([`docs/CODE0_TASKS.md`](./docs/CODE0_TASKS.md)) and an activity log template ([`docs/CODE0_LOG.md`](./docs/CODE0_LOG.md)) covering 5 hands-on VS Code verification workflows:
+I used Code0 for five tasks: explaining the incident auto-open service, generating Jest tests for incident logic, investigating the duplicate-incident race condition, auditing the controller versus service layer, and reviewing the security of the auth middleware. The initial scaffold was generated with Antigravity.
 
-1. Explaining the incident auto-open & auto-resolve service boundaries
-2. Generating additional Jest edge-case tests for incident reopening & timeouts
-3. Tracing and verifying the duplicate-incident race-condition guard
-4. Auditing controller-to-service separation in `demoController.js` / `serviceController.js`
-5. Performing a security review of the JWT auth middleware and rate limiters
+Tasks: incident auto-open service; Jest tests for incident logic; duplicate-incident race condition; controller versus service layer audit; security review of auth middleware.
 
-*(Note: `docs/CODE0_LOG.md` is intentionally kept as an unpopulated template ready to record real interactive Code0 sessions in VS Code.)*
+I independently verified the outputs: [MISSING: ask Sayan]. See the [Code0 activity log](./docs/CODE0_LOG.md).
 
 ---
 

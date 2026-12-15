@@ -26,7 +26,7 @@ services:
       NODE_ENV: production
       PORT: 5000
       MONGO_URI: mongodb://mongo:27017/pulsedesk
-      JWT_SECRET: ${JWT_SECRET:-change-this-docker-jwt-secret-in-production}
+      JWT_SECRET: ${JWT_SECRET:?Set a strong JWT_SECRET in the environment or root .env file}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
       FAILURE_THRESHOLD: ${FAILURE_THRESHOLD:-3}

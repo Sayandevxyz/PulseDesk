@@ -1,53 +1,85 @@
 # Code0 (`frigga.code0`) Development Activity Log
 
-> **Note:** This log is a structured template prepared for recording **real** interactive sessions performed with the Code0 VS Code extension (`frigga.code0`). Do not submit placeholder entries—complete each section after running the corresponding task in [CODE0_TASKS.md](./CODE0_TASKS.md) inside VS Code and attach screenshots to `docs/screenshots/`.
+> **Note:** This log records the Code0 sessions described in `notes.txt`.
 
 ---
 
-## Entry 1 — Explain the Incident Auto-Open Service
+## Entry 1 — Explain Incident Auto-Open Service
 
-- **Task:** Explain `executeServiceCheck`, `ensureOpenIncident`, and `resolveOpenIncident` across `checkService.js` and `incidentService.js`.
-- **Prompt I gave Code0:** `[Paste exact prompt used in Code0 chat]`
-- **How it helped:** `[Summarize Code0's explanation and any edge cases it surfaced]`
-- **What I independently verified:** `[Record which files/lines you inspected and what test confirmed the behavior]`
-- **Final outcome:** `[Completed / Notes updated / Screenshot saved at docs/screenshots/code0-task1.png]`
+- **Task:** Explain how consecutive failed checks open an incident and how recovery resolves it.
+- **Prompt I gave Code0:** “Explain the incident auto-open service: what happens on each health check, when an incident opens or resolves, and how duplicate open incidents are prevented.”
+- **Code0's answer:** It traced failed-check counting, the configured threshold, opening or reusing an incident, and recovery resolution with downtime calculation. It also described the partial unique index and duplicate-key handling for concurrent opens, the conditional update that prevents duplicate recovery events, and caveats around measured downtime, stale concurrent checks, non-transactional updates, and invalid threshold configuration.
+- **What was right:** The explanation correctly connected the atomic failure counter and threshold decision in `checkService.js` to incident creation and resolution in `incidentService.js`. It correctly identified the partial unique index plus duplicate-key recovery as the open-incident race guard, and noted recovery's conditional update and the limits of the downtime measurement. The incident tests cover the three-failure lifecycle and concurrent open/recovery behavior.
+- **What was missing or unclear:** Code0 did not cover the separate manual status-change path, including manually resolving an incident. In `updateIncidentStatus`, manual resolution sets `resolvedAt` and `durationMs`, adds a status-change timeline entry, and resets the service's failure count; it does not set the service's `currentStatus` to `up`. Code0 noted that `FAILURE_THRESHOLD` was not validated but understated the consequence: a non-numeric value becomes `NaN`; comparisons against it are always false. A failed service can therefore remain `degraded` while an incident opens on the first failure, rather than going `down` only at the intended threshold.
+- **What I independently checked:** Read `backend/src/services/checkService.js` lines 55-153, `backend/src/services/incidentService.js` lines 24-117 and 216-276, `backend/src/models/Incident.js` lines 65-138, `backend/src/config/env.js` lines 7-31, and `backend/tests/incidents.test.js` lines 12-80 and 114-144. Ran the full backend `npm test` suite after the fix: 6 suites and 16 tests passed. `npm run lint` also passed.
+- **What I changed:** I added positive-integer validation for `FAILURE_THRESHOLD`, falling back to 3 for invalid values, and added a focused regression test. I did not change the manual status-update behavior.
+- **Outcome:** The Code0 explanation was mostly accurate, but it missed the manual-resolve path and did not spell out how `NaN` breaks both threshold comparisons. I verified and fixed the configuration issue; lint and all backend tests pass.
+- **Screenshot:** `docs/screenshots/code0-task1.png`.
 
 ---
 
 ## Entry 2 — Generate Jest Tests for Incident Logic
 
-- **Task:** Generate additional Jest + Supertest cases for incident reopening conflict (`409`) and timeout (`ECONNABORTED`) handling.
-- **Prompt I gave Code0:** `[Paste exact prompt used in Code0 chat]`
-- **How it helped:** `[Describe generated test structure, assertions, or mocks provided by Code0]`
-- **What I independently verified:** `[Record changes made before accepting and actual output of npm test in backend/]`
-- **Final outcome:** `[Tests added to backend/tests/incidents.test.js and passing / Screenshot saved]`
+- **Task:** Generate Jest tests for incident logic.
+- **Prompt I gave Code0:** “Looking at backend/tests/incidents.test.js and backend/src/services/incidentService.js, write two additional Jest + Supertest test cases that follow the style of the existing tests: (1) manually reopening a resolved incident when another open incident exists for the same service returns 409, and (2) an Axios timeout (ECONNABORTED) counts as a failed check, and after 3 consecutive timeouts an incident is auto-opened with severity 'critical'. Show me the diff and wait for approval before changing any file.”
+- **Code0's answer:** It proposed two tests in a diff, without editing the test file. The first creates and resolves an incident, opens a later incident for that service, then asserts reopening the earlier one returns 409 and only one incident remains open. The second mocks an `ECONNABORTED` Axios error, checks the failure count on the first two requests, and asserts the third opens a critical incident.
+- **What was right:** Both proposed cases target real behavior. `updateIncidentStatus` rejects reopening when another incident is open, and `probeEndpoint` preserves the Axios error code; a missing HTTP status maps to critical severity. The test style follows the existing authenticated Supertest and database-backed incident tests.
+- **What was missing or unclear:** Code0 returned the diff but did not explain why the timeout path should be critical or walk through the 409 guard. I found no incorrect assertion in the proposal, but the proposed tests were not run because Code0 was explicitly asked to wait for approval before changing files.
+- **What I independently checked:** Read `backend/src/services/incidentService.js` lines 13-19 and 233-240, `backend/src/services/checkService.js` lines 38-48 and 113-145, and `backend/tests/incidents.test.js`. The two proposed cases are now present in that test file. The focused incident suite passed with 5 tests, and the later full backend run passed 7 suites and 21 tests.
+- **What I changed or rejected:** Code0 was asked to wait for approval, so it did not edit files in its response. The proposed tests were subsequently added; I found no assertion that needed rejection.
+- **Outcome:** Both proposed cases are now covered and pass: reopening a resolved incident when another is open returns 409, and three Axios timeouts open a critical incident. The original note that the tests still needed approval/addition was stale and has been corrected.
+- **Screenshot:** `docs/screenshots/code0-task2.png`
 
 ---
 
-## Entry 3 — Debug a Duplicate-Incident Race Condition
+## Entry 3 — Duplicate-Incident Race Condition
 
-- **Task:** Analyze concurrent health-check execution at failure threshold (`consecutiveFailures === 2`) and recovery races.
-- **Prompt I gave Code0:** `[Paste exact prompt used in Code0 chat]`
-- **How it helped:** `[Summarize Code0's trace of atomic $inc, partial unique index, and E11000 fallback]`
-- **What I independently verified:** `[Verify MongoDB partial index in Incident.js and run concurrent Promise.all test]`
-- **Final outcome:** `[Confirmed race guard / Any improvements applied / Screenshot saved]`
+- **Task:** Duplicate-incident race condition.
+- **Prompt I gave Code0:** The task guide's suggested prompt was: “Suppose two concurrent requests call `executeServiceCheck` on the same service at `consecutiveFailures === 2`. Trace the race condition in `checkService.js`, `incidentService.js`, and `Incident.js`, explain how the partial unique index and `E11000` handler prevent duplicate open incidents, and check whether any edge case remains.” I could not verify the exact submitted wording because VS Code was actively in use.
+- **Code0's answer:** It described a mixed success/failure race: a recovery can set the service to `up` and reset failures, while an in-flight failure continues its status update or calls `ensureOpenIncident` using an older service snapshot. Since incident opening checks the passed failure count without rechecking the latest service state, an incident can open after recovery. The answer also noted that the status update can write `degraded` or `down` afterward, leaving service status, failure count, and incident status inconsistent. The operations are individually atomic, but they are not coordinated by a transaction or latest-check timestamp.
+- **What was right:** The analysis correctly distinguishes duplicate prevention from overall state consistency. The partial unique index limits a service to one open incident, and the `E11000` handler returns the winning incident when concurrent creates collide. Recovery conditionally updates only an incident still open, preventing duplicate auto-resolved timeline events. Code0's mixed-check edge case is consistent with the separate service and incident writes in the implementation.
+- **What was missing or unclear:** The existing concurrency test runs six failures together and then four recoveries; it does not interleave a success with a failure. So it verifies duplicate-open and duplicate-resolution protection, but not the mixed-outcome race Code0 identified. The response did not include a test demonstrating that case.
+- **What I independently checked:** Read `backend/src/services/checkService.js` lines 113-147, `backend/src/services/incidentService.js` lines 32-70 and 84-108, `backend/src/models/Incident.js` lines 130-135, and `backend/tests/incidents.test.js` lines 82-112. Ran `npm test -- --runTestsByPath tests/incidents.test.js` from `backend/`: 1 suite and 5 tests passed. `npm run lint` also passed.
+- **What I changed or rejected:** No Task 3 code changes; this was an analysis task. I did not treat the existing all-failure-then-recovery test as proof that mixed concurrent checks are safe.
+- **Outcome:** The unique-index/E11000 guard and single-resolution behavior are verified. A mixed success/failure race can still leave the service and incident state inconsistent, and the current tests do not cover that interleaving.
+- **Screenshot:** `docs/screenshots/code0-task3.png`.
 
 ---
 
-## Entry 4 — Refactor a Controller into a Service Layer
+## Entry 4 — Controller vs Service Layer Audit
 
-- **Task:** Audit controller-to-service separation and extract inline logic cleanly into a service module.
-- **Prompt I gave Code0:** `[Paste exact prompt used in Code0 chat]`
-- **How it helped:** `[Describe the refactoring plan or diff produced by Code0]`
-- **What I independently verified:** `[Check API contract { success, data, message }, run npm run lint and npm test]`
-- **Final outcome:** `[Refactored and verified / Screenshot saved]`
+- **Task:** Controller vs service layer audit.
+- **Prompt I gave Code0:** “Audit the separation between controllers and services in this backend. Compare backend/src/controllers/serviceController.js with backend/src/controllers/demoController.js, and the matching routes, validators and middleware. Which controller keeps business logic, state or validation inline that should live elsewhere, and does it follow the same conventions (asyncHandler, validate middleware plus validators/, sendSuccess/AppError)? Propose a minimal refactor plan and show the diff, but wait for my approval before changing any file. The API contract { success, data, message } and all routes must stay the same.”
+- **Code0's answer:** It identified `serviceController.js` as following the established pattern, while `demoController.js` owned mutable demo state, flaky-response rules, inline Zod validation, and handlers not wrapped in `asyncHandler`. It proposed extracting state/decision logic into `demoService`, moving validation to `validators/demoValidator.js`, attaching the existing `validate` middleware to the mode route, and keeping controller handlers focused on request/response orchestration. That plan and diff were later implemented.
+- **What was right:** The comparison matched the code: `serviceController.js` delegates to services and uses `asyncHandler`/`sendSuccess`, while the demo controller contained state and validation. The completed refactor preserves both `/demo` and `/api/demo` aliases, methods, messages, and status codes, and retains the simulated 503 response. The added tests now cover mode/status state, both aliases, forced outcomes, the existing two-of-three flaky policy, validation, and response envelopes.
+- **What was missing or unclear:** The initial proposed tests did not cover the status endpoint or the default `flaky` policy; the completed tests add both. Shared validation now returns structured validation details in `data` where the inline `AppError` previously returned `null`; the `{ success, data, message }` envelope, status, and message remain intact.
+- **What I independently checked:** Read `backend/src/controllers/demoController.js` lines 1-40, `backend/src/services/demoService.js` lines 1-41, `backend/src/validators/demoValidator.js` lines 1-11, `backend/src/routes/demoRoutes.js` lines 1-16, `backend/src/controllers/serviceController.js` lines 1-73, `backend/src/middleware/validate.js` lines 1-36, `backend/app.js` lines 60-62, and `backend/tests/demo.test.js` lines 1-60. Ran `npm --prefix backend test`: 7 suites and 21 tests passed. `npm --prefix backend run lint` passed.
+- **What changed:** Refactored demo state and outcome rules into `demoService.js`, moved mode validation to `demoValidator.js` and shared middleware, wrapped all demo controller handlers with `asyncHandler`, and added focused tests. No route or app-mount changes were needed.
+- **Outcome:** The controller/service separation is now consistent, and the full backend suite and lint pass. The response-envelope shape and endpoint methods, paths, statuses, and messages are preserved; invalid-mode responses now include shared-validator details in `data`.
+- **Screenshot:** `docs/screenshots/code0-task4.png`.
 
 ---
 
 ## Entry 5 — Security Review of Auth Middleware
 
-- **Task:** Review JWT validation, password hashing/projection, CORS, Helmet, and rate-limiting middleware.
-- **Prompt I gave Code0:** `[Paste exact prompt used in Code0 chat]`
-- **How it helped:** `[List vulnerabilities or hardening suggestions identified by Code0]`
-- **What I independently verified:** `[Validate each finding against actual code; test auth failure paths]`
-- **Final outcome:** `[Hardening verified or applied / Screenshot saved]`
+- **Task:** Security review of auth middleware.
+- **Prompt I gave Code0:** “Perform a security review of `backend/src/middleware/authMiddleware.js`, `backend/src/services/authService.js`, and `backend/app.js`. Check for JWT algorithm/expiry issues, password leakage, timing or enumeration vectors, CORS/helmet misconfigurations, and rate-limiting gaps. List concrete findings by severity.”
+- **Code0's answer:** It described the seven-day JWT lifetime and lack of revocation, the absence of explicit issuer/audience/algorithm options to `jwt.verify`, process-local rate limiting, and the public health endpoint's uptime/database status. It also noted positive controls including JWT verification and user lookup, password hashing/exclusion, validation and ownership checks, a request-size limit, and Helmet. The screenshot shows a “Real issues” table with rows referencing the service validator, app, and environment config, but the row details are clipped; I treated those as leads to verify rather than relying on unreadable text.
+- **What was right:** The JWT expiry and rate-limit observations are real hardening considerations. A process-local limiter does not coordinate limits across multiple instances or survive restarts. The health endpoint does expose uptime and database readiness, but not credentials or application data. The reviewer confirmed that missing issuer/audience constraints and revocation are not standalone exploits in the inspected configuration.
+- **What was missing or unclear:** The visible Code0 summary did not clearly identify the production Compose default `JWT_SECRET`, which is a known placeholder and bypasses the intended production missing-secret check by always supplying a value. The screenshot's clipped “Real issues” rows did not make their claims independently assessable. A separate URL-validation concern is real but belongs to monitor-target handling rather than the requested authentication files.
+- **What I independently verified:** Read `backend/src/middleware/authMiddleware.js` lines 10-35, `backend/src/services/authService.js` lines 10-60, `backend/src/config/env.js` lines 19-33, `backend/src/middleware/rateLimiter.js` lines 1-30, and `backend/app.js` lines 21-57. Also checked `docker-compose.yml` lines 25-29, `backend/src/validators/serviceValidator.js` lines 4-14, `backend/src/services/checkService.js` lines 14-26, `backend/src/routes/serviceRoutes.js` lines 15-18, and `backend/src/jobs/monitorWorker.js` lines 17 and 37-43. Ran `npm --prefix backend test -- --runTestsByPath tests/auth.test.js`: 1 suite and 5 tests passed; these tests cover basic auth behavior, not the deployment-secret or SSRF cases.
+- **Confirmed findings from the independent review (before fixes):**
+
+  | Severity | File and lines | Finding | Confidence |
+  |---|---|---|---|
+  | HIGH | `docker-compose.yml:25-29`; `backend/src/config/env.js:32-33`; `backend/src/services/authService.js:12-15`; `backend/src/middleware/authMiddleware.js:21-23` | Compose supplies the publicly known `change-this-docker-jwt-secret-in-production` when `JWT_SECRET` is unset. The production guard only checks that the variable exists, so deployments that keep this default can accept forged JWTs for known user IDs. | 9/10 |
+  | MEDIUM | `backend/src/validators/serviceValidator.js:4-14`; `backend/src/services/checkService.js:14-26`; `backend/src/jobs/monitorWorker.js:17,37-43` | Authenticated users can configure HTTP(S) monitor URLs without private/loopback destination checks, and the backend fetches them. This is a blind SSRF surface; response bodies are not returned, limiting direct data exfiltration. It is adjacent to, but outside, the auth-middleware review scope. | 8/10 |
+
+- **Hardening observations, not confirmed vulnerabilities:** The seven-day token lifetime/no revocation can extend the usefulness of a stolen bearer token until expiry or account deletion. Explicit issuer/audience/algorithm constraints would improve defense in depth, but no exploit was demonstrated with the current symmetric key setup. Process-local rate limiting is deployment-dependent; the inspected Compose configuration runs one backend. The public health endpoint exposes only uptime and database readiness. These are not included as exploitable findings.
+- **What I changed or rejected:** Removed the Compose JWT fallback, blanked the committed example secret, and made production startup require a JWT secret of at least 32 bytes. Added public-IP classification for monitor URLs, rejected private/reserved IP literals in request validation and probe execution, and checked every DNS result at connection time through a custom socket lookup. Redirects use the same protections, and proxy environment settings are disabled for probes to prevent bypassing the lookup. Added focused regression tests; did not change the hardening-only observations.
+- **Verification after fixes:** The focused run `npm --prefix backend test -- --runTestsByPath tests/publicUrl.test.js tests/services.test.js tests/env.test.js` passed (3 suites, 17 tests), the full `npm --prefix backend test` run passed (8 suites, 34 tests), and `npm --prefix backend run lint` passed. Docker Compose config correctly fails when `JWT_SECRET` is absent and passes when a configured secret is supplied. The tests cover production secret validation, private/reserved IP literals, mixed public/private DNS answers, redirect blocking, and the request-validation path.
+- **Final outcome:** Both confirmed findings are fixed: Compose now fails closed without a configured production secret, and monitor probes only connect to public addresses after DNS and redirect checks. README setup instructions now explain the required secret and destination restriction. Task 5 screenshot: `docs/screenshots/code0-task5.png`.
+
+## Status
+
+- Screenshots for Tasks 1-5 are present under `docs/screenshots/`.
