@@ -7,7 +7,7 @@ Executed via `cd backend && npm test` (`jest --runInBand --forceExit`):
 
 - **Suites:** 8 passed, 8 total
 - **Tests:** 40 passed, 40 total
-- **Execution Time:** 37.61s (in-band against MongoDB 7.0.24 in-memory instance)
+- **Execution Time:** 51.25s (in-band against MongoDB 7.0.24 in-memory instance)
 
 | Suite | Scope Covered | Result |
 | --- | --- | --- |
@@ -22,10 +22,10 @@ Executed via `cd backend && npm test` (`jest --runInBand --forceExit`):
 
 ### Linting, Formatting & Production Build
 - `cd backend && npm run lint` (`eslint .`) -> **Passed (0 errors, 0 warnings)**
-- `cd backend && npm run format:check` (`prettier --check .`) -> **Passed**
+- `cd backend && npx prettier --check --end-of-line auto .` -> **Passed** (note: `npm run format:check` passes on LF checkouts/CI; `--end-of-line auto` handles Windows `core.autocrlf=true` working-tree CRLF checkouts)
 - `cd frontend && npm run lint` (`eslint .`) -> **Passed (0 errors, 0 warnings)**
 - `cd frontend && npm run format:check` (`prettier --check .`) -> **Passed**
-- `cd frontend && npm run build` (`vite build`) -> **Passed (540 modules bundled in 9.16s)**
+- `cd frontend && npm run build` (`vite build`) -> **Passed (540 modules bundled in 17.34s)**
 
 ---
 
@@ -47,5 +47,5 @@ Executed against running local `backend` (`npm run dev:memory` on `:5000`, `NODE
 
 ## 3. Manual Verification & Docker Notes
 
-- **Docker Compose:** Not run because Docker Desktop daemon is not active in this environment (`docker info` failed to connect to `//./pipe/dockerDesktopLinuxEngine`). Run `docker compose up --build` locally with Docker Desktop started (and set `ALLOW_PRIVATE_TARGETS=true` in `.env` if demonstrating `/demo/flaky`).
+- **Docker Compose (`docker compose up -d --build`):** Verified on Docker Desktop (`29.6.2`): updated the `mongo` healthcheck timeout and `start_period` (`20s`) in `docker-compose.yml` after `mongosh` cold execution (~8.3s) exceeded the prior `5s` timeout, rebuilt images, and verified `pulsedesk-mongo` (`healthy`), `pulsedesk-backend`, and `pulsedesk-frontend`. Confirmed `GET http://localhost:5000/api/health` (`200`, `database: "connected"`), `GET http://localhost:8080/api/health` (`200` via Nginx proxy), `GET http://localhost:8080/` (`200`), unauthenticated `GET http://localhost:8080/api/services` (`401`), `POST http://localhost:8080/api/auth/register` (`201`), and `GET http://localhost:8080/api/dashboard/stats` (`200`), then cleaned up containers and volumes with `docker compose down -v`.
 - **UI & Dark Mode:** Screenshots (`dashboard.png`, `services.png`, `incident-detail.png`, `dark-mode.png`) were captured from the running frontend; automated Chrome DevTools console check was not executed in this environment because Chrome remote debugging (`DevToolsActivePort`) was inactive.

@@ -208,10 +208,10 @@ npm run build
 ```
 
 ### Observed Results
-- **Backend Jest Suites (`tests/*.test.js`):** **8 passed / 8 total**, **40 passed / 40 total tests** against in-memory MongoDB `7.0.24` (`37.61s`).
-- **Linters & Build:** `eslint .` (0 errors, 0 warnings) and `prettier --check .` passed on both backend and frontend; `vite build` bundled 540 modules in `9.16s`.
+- **Backend Jest Suites (`tests/*.test.js`):** **8 passed / 8 total**, **40 passed / 40 total tests** against in-memory MongoDB `7.0.24` (`51.25s`).
+- **Linters & Build:** `eslint .` (0 errors, 0 warnings) and `prettier --check` (`--end-of-line auto` on Windows CRLF checkout) passed on both backend and frontend; `vite build` bundled 540 modules in `17.34s`.
 - **Live `/demo/flaky` Flow (`ALLOW_PRIVATE_TARGETS` default `true` in development):** Verified against running `npm run dev:memory` (`:5000`): register (`201`) -> add `http://localhost:5000/demo/flaky` (`201`) -> set mode `down` (`200`) -> 3 `Check Now` probes (`degraded` 1/3 -> `degraded` 2/3 -> `down` 3/3, `auto_opened`) -> set mode `up` (`200`) -> recovery `Check Now` (`up`, `auto_resolved`, `durationMs: 111`).
-- **Docker Compose:** Not executed because Docker Desktop daemon was not running (`//./pipe/dockerDesktopLinuxEngine` unavailable).
+- **Docker Compose (`docker compose up -d --build`):** Verified `pulsedesk-mongo` (`healthy`), `pulsedesk-backend` (`:5000`), and `pulsedesk-frontend` (`:8080` Nginx proxy); `GET /api/health` (`:5000` and `:8080` -> `200`, `database: "connected"`), `GET /` (`200`), unauthenticated `GET /api/services` (`401`), `POST /api/auth/register` (`201`), and `GET /api/dashboard/stats` (`200`) passed before teardown (`docker compose down -v`).
 
 See [`docs/TESTING.md`](./docs/TESTING.md) for the complete test breakdown and manual UI QA checklist.
 
@@ -243,4 +243,4 @@ I independently verified the outputs by reading the referenced service/model/mid
 - **External Notifications:** Incidents are surfaced in the dashboard and APIs, but outbound alert channels (Slack webhooks, PagerDuty, email/SMTP) are not yet wired.
 - **GET-Only Probes & Single Region:** Probes currently issue HTTP `GET` requests from one origin without custom request headers/bodies, SSL certificate expiry alerts, or multi-region consensus checks.
 - **Demo Endpoints:** `/demo/*` and `/api/demo/*` endpoints are public and intended solely for demonstration in local/dev environments.
-- **Verification Environment:** Docker Compose runtime (`docker compose up --build`) could not be executed because Docker Desktop is not running in this environment (`//./pipe/dockerDesktopLinuxEngine` unavailable); all backend unit/integration tests (`8 suites, 40 tests`), linters, formatting checks, frontend production build, and the live `/demo/flaky` flow passed locally. See [`docs/TESTING.md`](./docs/TESTING.md).
+- **Verification Scope:** Docker Compose runtime (`docker compose up -d --build`, `mongo` + `backend` + `frontend` Nginx proxy), all backend Jest unit/integration tests (`8 suites, 40 tests`), ESLint/Prettier checks, the frontend production build, and the live `/demo/flaky` flow passed locally; automated Chrome DevTools console inspection was not run in this environment because browser remote debugging was inactive. See [`docs/TESTING.md`](./docs/TESTING.md).
