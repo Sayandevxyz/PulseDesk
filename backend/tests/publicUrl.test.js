@@ -40,13 +40,15 @@ describe('public monitor URL validation', () => {
     );
 
     await expect(
-      new Promise((resolve, reject) => lookup('status.example.com', {}, (error, address) => {
-        if (error) {
-          reject(error);
-          return;
-        }
-        resolve(address);
-      }))
+      new Promise((resolve, reject) =>
+        lookup('status.example.com', {}, (error, address) => {
+          if (error) {
+            reject(error);
+            return;
+          }
+          resolve(address);
+        })
+      )
     ).rejects.toThrow('private or reserved');
   });
 
@@ -93,9 +95,9 @@ describe('public monitor URL validation', () => {
   it('blocks private-IP redirects and disables proxy-based bypasses', async () => {
     const axiosSpy = jest.spyOn(axios, 'get').mockImplementation((_url, options) => {
       expect(options.proxy).toBe(false);
-      expect(() =>
-        options.beforeRedirect({ protocol: 'http:', hostname: '127.0.0.1' })
-      ).toThrow('private or reserved');
+      expect(() => options.beforeRedirect({ protocol: 'http:', hostname: '127.0.0.1' })).toThrow(
+        'private or reserved'
+      );
       return Promise.resolve({ status: 200 });
     });
 
